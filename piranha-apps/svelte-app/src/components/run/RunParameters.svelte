@@ -53,9 +53,12 @@
 
       // Validate file text
       if (!error) {
-        const validateResult = validateSamplesFile(samplesFileText);
+        const validateResult = validateSamplesFile(
+          samplesFileText,
+          settings.allMetadataToHeader,
+        );
         if (!validateResult.success) {
-          error = validateResult.message;
+          error = `${validateResult.message}. ${m.formsErrorSamplesFileFixFile()}`;
         }
       }
 
@@ -83,7 +86,7 @@
     return result.success;
   }
 
-  async function onChange(): void {
+  async function onChange(): Promise<void> {
     // validate after every change after initial failed submit, so user
     // can see when form becomes valid;
     if (appState.doneInitialSubmit) {
