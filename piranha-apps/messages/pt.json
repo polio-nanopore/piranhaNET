@@ -32,7 +32,7 @@
   "formsErrorSamplesFileFixFile": "Corrija o ficheiro e tente executar novamente.",
   "formsErrorSamplesFileInvalidBarcode": "Código de barras inválido: {barcode}",
   "formsErrorSamplesFileMissingBarcode": "O ficheiro contém códigos de barras em falta",
-  "formsErrorSamplesFileNoSamples": "O ficheiro não contém valores na coluna 'sample'",
+  "formsErrorSamplesFileNoSamples": "O ficheiro não contém valores na coluna sample",
   "formsErrorSamplesFileUnreadable": "Não foi possível ler o ficheiro de amostras: {error}",
   "formsErrorSpacesInFile": "O ficheiro contém espaços na coluna {col}",
   "formsErrorZeroRows": "O ficheiro contém 0 linhas",
