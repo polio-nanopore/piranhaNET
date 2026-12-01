@@ -42,6 +42,7 @@ describe("RunParameters", () => {
     settings.institute = "Test Institute";
     settings.positiveControl = "pos";
     settings.negativeControl = "neg";
+    settings.allMetadataToHeader = true;
 
     if (!isWeb()) {
       settings.outputFolderPath = "/test/output";
@@ -207,11 +208,10 @@ describe("RunParameters", () => {
       await user.click(screen.getByLabelText("MinKnow folder"));
       await user.type(screen.getByLabelText("Notes"), "test notes");
       await user.click(screen.getByTestId("run"));
-
       expect(piranhaProvider.readTextFile).toHaveBeenCalledWith(
         "/test/samples.csv",
       );
-      expect(validateSamplesFile).toHaveBeenCalledWith("test content");
+      expect(validateSamplesFile).toHaveBeenCalledWith("test content", true);
 
       expect(piranhaProvider.runPiranha).toHaveBeenCalledOnce();
       expect(piranhaProvider.runPiranha).toHaveBeenCalledWith({
@@ -228,6 +228,7 @@ describe("RunParameters", () => {
         outputFolderPath: "/test/output",
         lang: "en",
         ...defaultPiranhaOutputSettingsElectron,
+        allMetadataToHeader: true,
       });
     });
 
@@ -326,16 +327,25 @@ describe("RunParameters", () => {
 
       piranhaProvider.readTextFile.mockImplementation(() => "test content");
 
-      render(RunRelatedComponentInTestContext, {
+      renderInI18nTestContext(RunRelatedComponentInTestContext, {
         props: { componentName: "RunParameters" },
       });
 
       await user.click(screen.getByLabelText("Samples file"));
       await user.click(screen.getByTestId("run"));
 
-      expect(validateSamplesFile).toHaveBeenCalledWith("test content");
-      expect(screen.getByTestId("samples-file-field-error")).toHaveTextContent(
-        /bad content/,
+      expect(validateSamplesFile).toHaveBeenCalledWith("test content", true);
+      await expectTranslations(
+        (text) => {
+          expect(
+            screen.getByTestId("samples-file-field-error"),
+          ).toHaveTextContent(text);
+        },
+        {
+          en: "bad content. Fix file and retry run.",
+          fr: "bad content. Corrigez le fichier et relancez l'exécution.",
+          pt: "bad content. Corrija o ficheiro e tente executar novamente.",
+        },
       );
     });
   });
@@ -407,8 +417,10 @@ describe("RunParameters", () => {
         institute: "Test Institute",
         lang: "en",
         ...defaultPiranhaOutputSettingsWeb,
+        allMetadataToHeader: true,
       };
-      expect(validateSamplesFile).toHaveBeenCalledWith("test content");
+
+      expect(validateSamplesFile).toHaveBeenCalledWith("test content", true);
       expect(piranhaProvider.runPiranha).toHaveBeenCalledWith(
         expectedOptions,
         samplesFile,
