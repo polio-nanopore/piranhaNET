@@ -1,0 +1,134 @@
+import Papa from "papaparse";
+import { m } from "../paraglide/messages";
+
+type ValidationResult = {
+  success: boolean;
+  message?: string;
+};
+
+type SampleRow = {
+  sample: string;
+  barcode: string;
+};
+
+const invalidChars = new Set(["|", ";", ":", '"', "'", "*", "<", ">", "?"]);
+const barcodeRegex = /^barcode\d{2}$/;
+const requiredColumns = ["sample", "barcode"];
+
+const validateCharsInColumns = (
+  row,
+  columnsToCheck,
+): ValidationResult | null => {
+  for (const col of columnsToCheck) {
+    const value = row[col];
+    if (value) {
+      // Check for whitespace separately from other invalid chars to allow for less confusing error message
+      if (value.includes(" ")) {
+        return { success: false, message: m.formsErrorSpacesInFile({ col }) };
+      }
+
+      for (const char of value) {
+        if (invalidChars.has(char)) {
+          return {
+            success: false,
+            message: m.formsErrorInvalidCharInFile({ col, char }),
+          };
+        }
+      }
+    }
+  }
+  return null;
+};
+
+export const validateSamplesFile = (
+  samplesFileText: string,
+  allMetadataToHeader: boolean,
+): ValidationResult => {
+  const result = Papa.parse<SampleRow>(samplesFileText, {
+    header: true,
+    skipEmptyLines: true,
+  });
+
+  // Check for the expected columns
+  const fields = result.meta.fields ?? [];
+  const missingColumns = requiredColumns.filter(
+    (column) => !fields.includes(column),
+  );
+
+  if (missingColumns.length > 0) {
+    return {
+      success: false,
+      message: m.formsErrorMissingColumns({
+        columns: missingColumns.join(", "),
+      }),
+    };
+  }
+
+  // If parse errors, just report the first one
+  if (result.errors.length > 0) {
+    const firstError = result.errors[0];
+    const rowIdx = (firstError.row ?? 0) + 1;
+    return {
+      success: false,
+      message: `${m.formsErrorInvalidRow({ index: rowIdx })} ${firstError.message}`,
+    };
+  }
+
+  if (result.data.length === 0) {
+    return { success: false, message: m.formsErrorZeroRows() };
+  }
+
+  let sampleValuesExist = false;
+  // Invalid chars - check only the sample column if not allMetadataToHeader.
+  // We're already doing regex on barcodes so no further check should be required.
+  const columnsToCheck = allMetadataToHeader
+    ? result.meta.fields.filter((c) => c !== "barcode")
+    : ["sample"];
+  const barcodes = [];
+  for (const row of result.data) {
+    const barcode = row.barcode;
+    if (!barcode) {
+      return {
+        success: false,
+        message: m.formsErrorSamplesFileMissingBarcode(),
+      };
+    }
+
+    // Check for duplicate barcodes
+    if (barcodes.includes(barcode)) {
+      return {
+        success: false,
+        message: m.formsErrorSamplesFileDuplicateBarcode({
+          barcode: barcode,
+        }),
+      };
+    } else {
+      barcodes.push(barcode);
+    }
+
+    if (row.sample) {
+      sampleValuesExist = true;
+    }
+
+    if (!barcodeRegex.test(barcode)) {
+      return {
+        success: false,
+        message: m.formsErrorSamplesFileInvalidBarcode({
+          barcode: row.barcode,
+        }),
+      };
+    }
+
+    // Check for invalid chars
+    const validateCharsResult = validateCharsInColumns(row, columnsToCheck);
+    if (validateCharsResult) {
+      return validateCharsResult;
+    }
+  }
+
+  if (!sampleValuesExist) {
+    return { success: false, message: m.formsErrorSamplesFileNoSamples() };
+  }
+
+  return { success: true };
+};
