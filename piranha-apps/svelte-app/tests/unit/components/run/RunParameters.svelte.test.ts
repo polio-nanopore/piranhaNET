@@ -223,6 +223,7 @@ describe("RunParameters", () => {
         protocol: PiranhaProtocol.Stool,
         positiveControl: "pos",
         negativeControl: "neg",
+        phyloDataFolderPath: "",
         userName: "Test User",
         institute: "Test Institute",
         outputFolderPath: "/test/output",
