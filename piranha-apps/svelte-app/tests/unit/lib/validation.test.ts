@@ -2,10 +2,15 @@ import { describe, test, expect } from "vitest";
 import { validateSamplesFile } from "../../../src/lib/validation";
 import { i18n } from "$lib/i18n.svelte";
 
-const joinRows = (rows: string[]): void => rows.join("\n");
+const joinRows = (rows: string[]): string => rows.join("\n");
 
-const expectSuccess = (samplesFileRows: string[]): void => {
-  expect(validateSamplesFile(joinRows(samplesFileRows))).toStrictEqual({
+const expectSuccess = (
+  samplesFileRows: string[],
+  allMetadataToHeader: boolean = false,
+): void => {
+  expect(
+    validateSamplesFile(joinRows(samplesFileRows), allMetadataToHeader),
+  ).toStrictEqual({
     success: true,
   });
 };
@@ -13,10 +18,13 @@ const expectSuccess = (samplesFileRows: string[]): void => {
 const expectError = (
   samplesFileRows: string[],
   expectedErrorTranslations: { en: string; fr: string; pt: string },
+  allMetadataToHeader: boolean = false,
 ): void => {
   for (const lang of Object.keys(expectedErrorTranslations)) {
     i18n.lang = lang;
-    expect(validateSamplesFile(joinRows(samplesFileRows))).toStrictEqual({
+    expect(
+      validateSamplesFile(joinRows(samplesFileRows), allMetadataToHeader),
+    ).toStrictEqual({
       success: false,
       message: expectedErrorTranslations[lang],
     });
@@ -50,7 +58,24 @@ describe("validateSamplesFile", () => {
     });
   });
 
-  test("errors if missing value", () => {
+  test("does not error with one missing sample value", () => {
+    expectSuccess([
+      "barcode,sample",
+      "barcode01,sample01",
+      "barcode02,",
+      "barcode03,sample03",
+    ]);
+  });
+
+  test("errors if all sample values are missing", () => {
+    expectError(["barcode,sample", "barcode01,", "barcode02,", "barcode03,"], {
+      en: "File contains no values in sample column",
+      fr: "Le fichier ne contient aucune valeur dans la colonne sample",
+      pt: "O ficheiro não contém valores na coluna sample",
+    });
+  });
+
+  test("errors if missing barcode value", () => {
     expectError(
       [
         "barcode,sample",
@@ -59,9 +84,9 @@ describe("validateSamplesFile", () => {
         ",sample03",
       ],
       {
-        en: "File contains missing barcodes or samples",
-        fr: "Le fichier contient des codes-barres ou des échantillons manquants",
-        pt: "O ficheiro contém códigos de barras ou amostras em falta",
+        en: "File contains missing barcodes",
+        fr: "Le fichier contient des codes-barres manquants",
+        pt: "O ficheiro contém códigos de barras em falta",
       },
     );
   });
@@ -74,29 +99,59 @@ describe("validateSamplesFile", () => {
     });
   });
 
-  test("errors if file contains whitespace", () => {
+  test("errors if file contains whitespace in checked column", () => {
     expectError(["barcode,sample", "barcode01, sample01"], {
-      en: "File must not contain space characters",
-      fr: "Le fichier ne doit pas contenir d'espaces",
-      pt: "O ficheiro não deve conter espaços em branco",
+      en: "File contains space characters in sample column",
+      fr: "Le fichier contient des espaces dans la colonne sample",
+      pt: "O ficheiro contém espaços na coluna sample",
     });
   });
 
-  test("errors if file contains invalid chars", () => {
+  test("errors if additional column contains invalid char, where allMetadataToHeader is true", () => {
     expectError(
-      ["barcode,sample", '"barcode01,sample01', "barcode02,sample02"],
+      [
+        "barcode,sample,extra",
+        "barcode01,sample01,extra1",
+        "barcode02,sample02,extra2",
+        "barcode03,sample03,*extra3",
+      ],
       {
-        en: 'File contains invalid character: "',
-        fr: 'Le fichier contient un caractère non valide : "',
-        pt: 'O ficheiro contém um caractere inválido: "',
+        en: "File contains invalid character in extra column: *",
+        fr: "Le fichier contient un caractère invalide dans la colonne extra : *",
+        pt: "O ficheiro contém um caractere inválido na coluna extra: *",
       },
+      true,
     );
+  });
 
-    expectError(["barcode,sample", "*", "barcode01,sample01"], {
-      en: "File contains invalid character: *",
-      fr: "Le fichier contient un caractère non valide : *",
-      pt: "O ficheiro contém um caractere inválido: *",
-    });
+  test("does not error if additional column contains invalid char, where allMetadataToHeader is false", () => {
+    expectSuccess(
+      [
+        "barcode,sample,extra",
+        "barcode01,sample01,extra1",
+        "barcode02,sample02,extra2",
+        "barcode03,sample03,*extra3",
+      ],
+      false,
+    );
+  });
+
+  test("error if sample column contains invalid char", () => {
+    // Should errror whether or not allMetadataToHeader is true
+    const content = [
+      "barcode,sample,extra",
+      "barcode01,sample01,extra1",
+      "barcode02,sample02,extra2",
+      "barcode03,sample|03,extra3",
+    ];
+    const expectedErrors = {
+      en: "File contains invalid character in sample column: |",
+      fr: "Le fichier contient un caractère invalide dans la colonne sample : |",
+      pt: "O ficheiro contém um caractere inválido na coluna sample: |",
+    };
+
+    expectError(content, expectedErrors, true);
+    expectError(content, expectedErrors, false);
   });
 
   test("errors on invalid barcode", () => {
@@ -111,6 +166,22 @@ describe("validateSamplesFile", () => {
         en: "Invalid barcode: barcode02a",
         fr: "Code-barres invalide : barcode02a",
         pt: "Código de barras inválido: barcode02a",
+      },
+    );
+  });
+
+  test("errors on duplicate barcode", () => {
+    expectError(
+      [
+        "barcode,sample",
+        "barcode01,sample01",
+        "barcode02,sample02",
+        "barcode01,sample03",
+      ],
+      {
+        en: "File contains duplicated barcode: barcode01",
+        fr: "Le fichier contient un code-barres en double : barcode01",
+        pt: "O ficheiro contém um código de barras duplicado: barcode01",
       },
     );
   });

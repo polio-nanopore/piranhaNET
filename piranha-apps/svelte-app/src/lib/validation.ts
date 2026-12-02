@@ -19,24 +19,35 @@ const invalidChars = new Set(["|", ";", ":", '"', "'", "*", "<", ">", "?"]);
 const barcodeRegex = /^barcode\d{2}$/;
 const requiredColumns = ["sample", "barcode"];
 
-export const validateSamplesFile = (
-  samplesFileText: string,
-): ValidationResult => {
-  // Check for whitespace separately from other invalid chars to allow for less confusing error message
-  if (samplesFileText.includes(" ")) {
-    return { success: false, message: m.formsErrorSpacesInFile() };
-  }
+const validateCharsInColumns = (
+  row,
+  columnsToCheck,
+): ValidationResult | null => {
+  for (const col of columnsToCheck) {
+    const value = row[col];
+    if (value) {
+      // Check for whitespace separately from other invalid chars to allow for less confusing error message
+      if (value.includes(" ")) {
+        return { success: false, message: m.formsErrorSpacesInFile({ col }) };
+      }
 
-  // Check the whole text for invalid chars
-  for (const char of samplesFileText) {
-    if (invalidChars.has(char)) {
-      return {
-        success: false,
-        message: m.formsErrorInvalidCharInFile({ char }),
-      };
+      for (const char of value) {
+        if (invalidChars.has(char)) {
+          return {
+            success: false,
+            message: m.formsErrorInvalidCharInFile({ col, char }),
+          };
+        }
+      }
     }
   }
+  return null;
+};
 
+export const validateSamplesFile = (
+  samplesFileText: string,
+  allMetadataToHeader: boolean,
+): ValidationResult => {
   const result = Papa.parse<SampleRow>(samplesFileText, {
     header: true,
     skipEmptyLines: true,
@@ -47,6 +58,7 @@ export const validateSamplesFile = (
   const missingColumns = requiredColumns.filter(
     (column) => !fields.includes(column),
   );
+
   if (missingColumns.length > 0) {
     return {
       success: false,
@@ -70,11 +82,39 @@ export const validateSamplesFile = (
     return { success: false, message: m.formsErrorZeroRows() };
   }
 
+  let sampleValuesExist = false;
+  // Invalid chars - check only the sample column if not allMetadataToHeader.
+  // We're already doing regex on barcodes so no further check should be required.
+  const columnsToCheck = allMetadataToHeader
+    ? result.meta.fields.filter((c) => c !== "barcode")
+    : ["sample"];
+  const barcodes = [];
   for (const row of result.data) {
-    if (!row.barcode || !row.sample) {
-      return { success: false, message: m.formsErrorSamplesFileMissingData() };
+    const barcode = row.barcode;
+    if (!barcode) {
+      return {
+        success: false,
+        message: m.formsErrorSamplesFileMissingBarcode(),
+      };
     }
-    if (!barcodeRegex.test(row.barcode)) {
+
+    // Check for duplicate barcodes
+    if (barcodes.includes(barcode)) {
+      return {
+        success: false,
+        message: m.formsErrorSamplesFileDuplicateBarcode({
+          barcode: barcode,
+        }),
+      };
+    } else {
+      barcodes.push(barcode);
+    }
+
+    if (row.sample) {
+      sampleValuesExist = true;
+    }
+
+    if (!barcodeRegex.test(barcode)) {
       return {
         success: false,
         message: m.formsErrorSamplesFileInvalidBarcode({
@@ -82,6 +122,16 @@ export const validateSamplesFile = (
         }),
       };
     }
+
+    // Check for invalid chars
+    const validateCharsResult = validateCharsInColumns(row, columnsToCheck);
+    if (validateCharsResult) {
+      return validateCharsResult;
+    }
+  }
+
+  if (!sampleValuesExist) {
+    return { success: false, message: m.formsErrorSamplesFileNoSamples() };
   }
 
   return { success: true };
