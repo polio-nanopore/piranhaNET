@@ -59,6 +59,8 @@
         );
         if (!validateResult.success) {
           error = `${validateResult.message}. ${m.formsErrorSamplesFileFixFile()}`;
+        } else {
+          appState.availableSampleNames = validateResult.sampleNames;
         }
       }
 

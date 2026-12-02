@@ -22,7 +22,7 @@ const requiredColumns = ["sample", "barcode"];
 const validateCharsInColumns = (
   row,
   columnsToCheck,
-): ValidationResult | null => {
+): SampleFileValidationResult | null => {
   for (const col of columnsToCheck) {
     const value = row[col];
     if (value) {
@@ -47,7 +47,7 @@ const validateCharsInColumns = (
 export const validateSamplesFile = (
   samplesFileText: string,
   allMetadataToHeader: boolean,
-): ValidationResult => {
+): SampleFileValidationResult => {
   const result = Papa.parse<SampleRow>(samplesFileText, {
     header: true,
     skipEmptyLines: true,
@@ -82,13 +82,13 @@ export const validateSamplesFile = (
     return { success: false, message: m.formsErrorZeroRows() };
   }
 
-  let sampleValuesExist = false;
   // Invalid chars - check only the sample column if not allMetadataToHeader.
   // We're already doing regex on barcodes so no further check should be required.
   const columnsToCheck = allMetadataToHeader
     ? result.meta.fields.filter((c) => c !== "barcode")
     : ["sample"];
   const barcodes = [];
+  const samples = [];
   for (const row of result.data) {
     const barcode = row.barcode;
     if (!barcode) {
@@ -110,8 +110,9 @@ export const validateSamplesFile = (
       barcodes.push(barcode);
     }
 
-    if (row.sample) {
-      sampleValuesExist = true;
+    const sample = row.sample;
+    if (sample) {
+      samples.push(sample);
     }
 
     if (!barcodeRegex.test(barcode)) {
@@ -130,9 +131,9 @@ export const validateSamplesFile = (
     }
   }
 
-  if (!sampleValuesExist) {
+  if (samples.length === 0) {
     return { success: false, message: m.formsErrorSamplesFileNoSamples() };
   }
 
-  return { success: true };
+  return { success: true, sampleNames: samples };
 };
