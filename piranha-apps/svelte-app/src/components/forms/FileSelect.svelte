@@ -1,5 +1,7 @@
 <script lang="ts">
   import { Button } from "$lib/shadcn/ui/button";
+  import { X } from "@lucide/svelte";
+  import * as Tooltip from "$lib/shadcn/ui/tooltip";
   import { m } from "../../paraglide/messages";
   import type { AppMode } from "../../types";
   import type { FileDialogFilters } from "../../shared/types";
@@ -10,6 +12,7 @@
     id,
     selectFolder,
     filters,
+    allowClear,
     onchange,
     value = $bindable(),
     fileListValue = $bindable(),
@@ -19,12 +22,20 @@
     id: string;
     selectFolder: boolean;
     filters?: FileDialogFilters;
+    allowClear?: boolean;
     onchange: (value?: string, fileListValue?: FileList) => void;
     value: string;
     fileListValue: FileList;
   } = $props();
 
   let fileInput;
+
+  const updateValue = (newValue: string) => {
+    value = newValue;
+    if (onchange) {
+      onchange(value);
+    }
+  };
 
   const showElectronDialog = async (): Promise<void> => {
     const selected = await window.api.showFileDialog({
@@ -34,10 +45,7 @@
       defaultPath: value,
     });
     if (selected !== null) {
-      value = selected;
-      if (onchange) {
-        onchange(value);
-      }
+      updateValue(selected);
     }
   };
 
@@ -109,5 +117,17 @@
     class="inline-block border border-input rounded-lg px-2.5 py-1 text-base w-full min-w-0 rounded-l-none border-l-0 text-sm font-light"
   >
     {value || placeholder}
+    {#if allowClear && value}
+      <Tooltip.Root>
+        <Tooltip.Trigger class="float-right ml-2">
+          <Button variant="ghost" size="xs" class="float-right" onclick={() => {updateValue('')}} aria-label={m.clearValue()}>
+            <X strokeWidth={3}></X>
+          </Button>
+        </Tooltip.Trigger>
+        <Tooltip.Content>
+          <p>{m.clearValue()}</p>
+        </Tooltip.Content>
+      </Tooltip.Root>
+    {/if}
   </div>
 </div>
