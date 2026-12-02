@@ -6,6 +6,10 @@ type ValidationResult = {
   message?: string;
 };
 
+type SampleFileValidationResult = ValidationResult & {
+  sampleNames?: string[];
+}
+
 type SampleRow = {
   sample: string;
   barcode: string;
