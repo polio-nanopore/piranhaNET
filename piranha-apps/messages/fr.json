@@ -60,6 +60,7 @@
   "initErrorRestart": "Veuillez fermer PiranhaNET et le redémarrer lorsque vous êtes prêt.",
   "newRun": "Nouvelle analyse",
   "newSequencingRun": "Nouvelle analyse de séquençage",
+  "noAvailableSamples": "Choisissez un fichier d'échantillons valide pour sélectionner des échantillons témoins",
   "openReport": "Ouvrir le rapport",
   "openOutputFolder": "Ouvrir le dossier de résultats",
   "parameterMinKnowFolder": "Dossier MinKnow",

@@ -1,5 +1,6 @@
 <script lang="ts">
   import * as Select from "$lib/shadcn/ui/select";
+  import { m } from "../../paraglide/messages";
   import {appState} from "$lib/store.svelte";
 
   let {
@@ -16,7 +17,7 @@
     (newArray) => (value = newArray.join(","))
   }>
   <Select.Trigger class="w-full">
-    {value}
+    {availableSampleNames.length ? value : m.noAvailableSamples()}
   </Select.Trigger>
   <Select.Content>
     {#each appState.availableSampleNames as sample (sample)}

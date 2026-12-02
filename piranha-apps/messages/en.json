@@ -61,6 +61,7 @@
   "initErrorRestart": "Please close PiranhaNET and restart when ready.",
   "newRun": "New Run",
   "newSequencingRun": "New Sequencing Run",
+  "noAvailableSamples": "Choose a valid samples file to select control samples",
   "openReport": "Open report",
   "openOutputFolder": "Open output folder",
   "parameterMinKnowFolder": "MinKnow folder",

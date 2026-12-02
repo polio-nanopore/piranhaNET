@@ -60,6 +60,7 @@
   "initErrorRestart": "Por favor, feche o PiranhaNET e reinicie quando estiver pronto.",
   "newRun": "Nova corrida",
   "newSequencingRun": "Nova execução de sequenciação",
+  "noAvailableSamples": "Escolha um ficheiro de amostras válido para selecionar amostras de controlo",
   "openReport": "Abra o relatório",
   "openOutputFolder": "Abra a pasta de saída",
   "parameterMinKnowFolder": "Pasta MinKnow",
