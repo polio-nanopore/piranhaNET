@@ -3,7 +3,6 @@ on:
   push:
     branches:
       - main
-      - mrc-6976-control-samples-multi-selects
   release:
     types: [ published ]
   pull_request:
