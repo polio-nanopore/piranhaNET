@@ -137,3 +137,16 @@ export const validateSamplesFile = (
 
   return { success: true, sampleNames: samples };
 };
+
+export const validateControlSample = (control: string, availableSamples: string[]): ValidationResult => {
+  // control may be comma separated list of multiple sample names
+  // don't check empty string value
+  if (control.length > 0) {
+    const values = control.split(",");
+    const notValid = values.filter((v) => !availableSamples.includes(v));
+    if (notValid.length > 0) {
+      return {success: false, message: m.formsErrorControlSampleNotAvailable({control: notValid.join(",")})};
+    }
+  }
+  return {success: true}
+}

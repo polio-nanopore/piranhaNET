@@ -25,7 +25,7 @@
   import { i18n } from "$lib/i18n.svelte";
   import { PiranhaWebProvider } from "$lib/piranhaProvider/piranhaWebProvider.svelte";
   import { PiranhaElectronProvider } from "$lib/piranhaProvider/piranhaElectronProvider.svelte";
-  import { validateSamplesFile } from "../../lib/validation";
+  import { validateSamplesFile, validateControlSample } from "../../lib/validation";
 
   let errors = $state<Record<string, string[]>>({});
 
@@ -64,6 +64,7 @@
           availableSamples = validateResult.sampleNames;
         }
       }
+      availableSamples.sort();
       appState.availableSampleNames = availableSamples;
       if (error) {
         ctx.addIssue({
@@ -71,6 +72,31 @@
           message: error,
           path: ["samplesFilePath"],
         });
+      }
+
+      // Having validated the sample file, also validate the controls, to check that they are in the list of available
+      // samples.
+      if (!error) {
+        if (data.positiveControl) {
+          const posControlResult = validateControlSample(data.positiveControl, availableSamples);
+          if (!posControlResult.success) {
+            ctx.addIssue({
+              code: "custom",
+              message: posControlResult.message,
+              path: ["positiveControl"],
+            });
+          }
+        }
+        if (data.negativeControl) {
+          const negControlResult = validateControlSample(data.negativeControl, availableSamples);
+          if (!negControlResult.success) {
+            ctx.addIssue({
+              code: "custom",
+              message: negControlResult.message,
+              path: ["negativeControl"],
+            });
+          }
+        }
       }
     }
   });

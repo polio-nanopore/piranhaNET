@@ -31,7 +31,7 @@
     }
     class="flex-1">
     <Select.Trigger class="w-full">
-        {appState.availableSampleNames.length ? value : m.noAvailableSamples()}
+        {appState.availableSampleNames.length ? value || m.noSelectedControlSamples() : m.noAvailableSamples()}
     </Select.Trigger>
     <Select.Content>
       {#each appState.availableSampleNames as sample (sample)}
@@ -41,7 +41,7 @@
       {/each}
     </Select.Content>
   </Select.Root>
-  {#if appState.availableSampleNames.length}
+  {#if value.length}
     <Tooltip.Root>
       <Tooltip.Trigger>
         <Button variant="ghost" size="xs" onclick={() => {updateValue([])}} aria-label={m.clearValue()}>
