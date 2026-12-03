@@ -1,6 +1,11 @@
 {
   "name": "piranhanet",
-  "version": "0.9.0-beta",
+  "author": {
+    "name": "Emma Russell",
+    "email": "e.russell@imperial.ac.uk"
+  },
+  "homepage": "https://github.com/polio-nanopore/piranhaNET",
+  "version": "0.10.0-beta",
   "piranhaVersion": "1.6.3",
   "description": "Applications for running Piranha, providing Electron and web interfaces",
   "main": "./out/main/index.js",
@@ -26,7 +31,8 @@
     "build-installer:win-full": "cross-env BUNDLE_PIRANHA_IMAGE=true npm run build-installer -- --win",
     "build-installer:win-light": "cross-env BUNDLE_PIRANHA_IMAGE=false npm run build-installer -- --win",
     "build-installer:mac": "npm run build-installer -- --mac",
-    "build-installer:linux": "npm run build-installer -- --linux",
+    "build-installer:linux-full": "cross-env BUNDLE_PIRANHA_IMAGE=true npm run build-installer -- --linux",
+    "build-installer:linux-light": "cross-env BUNDLE_PIRANHA_IMAGE=false npm run build-installer -- --linux",
     "build-web": "vite build --config web.vite.config.ts",
     "test:unit": "vitest svelte-app/tests/unit",
     "test-electron:integration": "vitest piranha-electron/tests/integration/",
