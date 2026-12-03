@@ -22,10 +22,15 @@ export const userSettingsFormSchemaElectron = (): ZodRawShape => ({
   outputFolderPath: requiredString(),
 });
 
-export const runSettingsFormSchema = (): ZodRawShape => ({
+export const runSettingsFormSchemaWeb = (): ZodRawShape => ({
   protocol: requiredString(),
   positiveControl: requiredString(),
   negativeControl: requiredString(),
+});
+
+export const runSettingsFormSchemaElectron = (): ZodRawShape => ({
+  ...runSettingsFormSchemaWeb(),
+  phyloDataFolderPath: z.string().optional(),
 });
 
 export const piranhaOutputSettingsFormSchemaWeb = (): ZodRawShape => ({
@@ -42,13 +47,13 @@ export const piranhaOutputSettingsFormSchemaElectron = (): ZodRawShape => ({
 });
 
 const settingsFormSchemaElectron = (): ZodRawShape => ({
-  ...runSettingsFormSchema(),
+  ...runSettingsFormSchemaElectron(),
   ...piranhaOutputSettingsFormSchemaElectron(),
   ...userSettingsFormSchemaElectron(),
 });
 
 const settingsFormSchemaWeb = (): ZodRawShape => ({
-  ...runSettingsFormSchema(),
+  ...runSettingsFormSchemaWeb(),
   ...piranhaOutputSettingsFormSchemaWeb(),
   ...userSettingsFormSchemaWeb(),
 });

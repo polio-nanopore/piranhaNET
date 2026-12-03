@@ -23,6 +23,7 @@ export interface PiranhaRunOptionsElectron extends PiranhaRunOptionsWeb {
   outputFolderPath: string;
   overwriteOutput: boolean;
   dateStamp: boolean;
+  phyloDataFolderPath?: string;
 }
 
 export type FileDialogFilters = {

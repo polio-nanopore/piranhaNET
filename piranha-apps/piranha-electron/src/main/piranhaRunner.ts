@@ -63,12 +63,18 @@ export class PiranhaRunner {
     outputStream: NodeJS.WritableStream = process.stdout,
     abortSignal: AbortSignal,
   ): Promise<void> {
+
     // TODO: use yaml file to pass parameters in API Docker image - for now use same approach as PiranhaGUI of "escaping"
     // arg strings with underscores
     const escapeOption = (o: string): string => o.replaceAll(" ", "_");
 
     // Piranha only supports English and French just now - default to English for Portuguese
     const lang = options.lang === "fr" ? "French" : "English";
+
+    const containerSamplesFilePath = "/data/run_data/analysis/barcodes.csv";
+    const containerBaseCalledPath = "/data/run_data/basecalled";
+    const containerOutputPath = "/data/run_data/output";
+    const containerPhyloDataPath = "/data/run_data/supplementary_data_dir";
 
     const envString = [
       // run parameters
@@ -79,6 +85,8 @@ export class PiranhaRunner {
       `--sample-type ${options.protocol}`,
       `--positive-control ${escapeOption(options.positiveControl || "")}`,
       `--negative-control ${escapeOption(options.negativeControl || "")}`,
+      `${options.phyloDataFolderPath ? "-rp" : ""}`,
+      `${options.phyloDataFolderPath ? "-sd " + containerPhyloDataPath : ""}`,
       // piranha output settings
       `--orientation ${options.orientation}`,
       `--output-prefix ${escapeOption(options.outputPrefix || "")}`,
@@ -102,12 +110,20 @@ export class PiranhaRunner {
       env.push(`USER=${this.userName}`);
     }
 
-    const containerSamplesFilePath = "/data/run_data/analysis/barcodes.csv";
-    const containerBaseCalledPath = "/data/run_data/basecalled";
-    const containerOutputPath = "/data/run_data/output";
 
     let containerStream: undefined | stream.Duplex;
     let container: undefined | Container;
+
+    const binds = [
+      `${options.samplesFilePath}:${containerSamplesFilePath}`,
+      `${options.minKnowFolderPath}:${containerBaseCalledPath}`,
+      `${options.outputFolderPath}:${containerOutputPath}`,
+    ];
+
+    if (options.phyloDataFolderPath) {
+      binds.push(`${options.phyloDataFolderPath}:${containerPhyloDataPath}`)
+    }
+
     try {
       container = await this.docker.createContainer({
         Image: this.imageRef,
@@ -115,11 +131,7 @@ export class PiranhaRunner {
         Env: env,
         User: this.userMapping,
         HostConfig: {
-          Binds: [
-            `${options.samplesFilePath}:${containerSamplesFilePath}`,
-            `${options.minKnowFolderPath}:${containerBaseCalledPath}`,
-            `${options.outputFolderPath}:${containerOutputPath}`,
-          ],
+          Binds: binds,
           AutoRemove: true, // rm
         },
       });

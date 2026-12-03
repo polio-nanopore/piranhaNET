@@ -18,10 +18,15 @@ const defaultUserSettingsElectron = {
   outputFolderPath: "",
 };
 
-const defaultRunSettings = {
+const defaultRunSettingsWeb = {
   protocol: PiranhaProtocol.Stool,
   positiveControl: "",
   negativeControl: "",
+};
+
+const defaultRunSettingsElectron = {
+  ...defaultRunSettingsWeb,
+  phyloDataFolderPath: ""
 };
 
 export const defaultPiranhaOutputSettingsWeb = {
@@ -78,7 +83,8 @@ export const initialiseStore = (mode: AppMode, apiUrl?: string): void => {
     (isWeb() ? defaultUserSettingsWeb : defaultUserSettingsElectron);
 
   const runSettings =
-    persistentSettingsStore.loadRunSettings() ?? defaultRunSettings;
+    persistentSettingsStore.loadRunSettings() ??
+    (isWeb() ? defaultRunSettingsWeb : defaultRunSettingsElectron);
 
   const defaultPiranhaOutputSettings = isWeb()
     ? defaultPiranhaOutputSettingsWeb
