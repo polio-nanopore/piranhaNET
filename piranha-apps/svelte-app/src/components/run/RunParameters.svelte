@@ -139,6 +139,7 @@
 
   async function onSubmit(e: SubmitEvent): Promise<void> {
     e.preventDefault();
+    appState.doneInitialSubmit = true;
     const valid = await validate();
     if (valid) {
       if (isWeb()) {
@@ -164,7 +165,6 @@
         );
       }
     }
-    appState.doneInitialSubmit = true;
   }
 
   // We may be reloading after a language change - validate in new language if initial submit has been done
