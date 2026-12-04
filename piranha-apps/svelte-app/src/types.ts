@@ -10,6 +10,7 @@ export interface AppState {
   apiUrl: string | null;
   doneInitialSubmit: boolean;
   doneInitialValidate: boolean;
+  availableSampleNames: string[];
 }
 
 export interface PiranhaRunParametersCommon {

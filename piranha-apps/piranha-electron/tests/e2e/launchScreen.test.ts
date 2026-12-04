@@ -116,12 +116,12 @@ test("can see errors when submit incomplete settings", async () => {
 });
 
 test("can change language", async () => {
-  let win = await getWindow(electronApp);
+  const win = await getWindow(electronApp);
   await shared.testCanChangeLanguage(win, relaunchApp);
 });
 
 test("user and run settings are persisted", async () => {
-  let win = await getWindow(electronApp);
+  const win = await getWindow(electronApp);
   await shared.testUserAndRunSettingsArePersisted(win, false, relaunchApp);
 });
 
