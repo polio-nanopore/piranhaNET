@@ -1,19 +1,30 @@
 import path from "node:path";
-import {expect, Locator, Page, test} from "@playwright/test";
+import { expect, Locator, Page, test } from "@playwright/test";
 import * as shared from "../../../shared/tests/e2e/utils";
-import {getWindow, launchApp} from "../../../piranha-electron/tests/e2e/utils";
 
-const testDataDir = path.join(__dirname, "..", "..", "..", "..", "test-data", "multiple_samples");
-
-const setSampleFileInput = async (page) =>  await page.getByTestId("file-input-Samples file").setInputFiles(
-  path.join(testDataDir, "samples.csv")
+const testDataDir = path.join(
+  __dirname,
+  "..",
+  "..",
+  "..",
+  "..",
+  "test-data",
+  "multiple_samples",
 );
 
-const setMinknowFolderInput = async (page) => await page.getByTestId("folder-input-MinKnow folder").setInputFiles(
-  path.join(testDataDir, "minknow")
-);
+const setSampleFileInput = async (page): Promise<void> => {
+  await page
+    .getByTestId("file-input-Samples file")
+    .setInputFiles(path.join(testDataDir, "samples.csv"));
+};
 
-const prepareFileInputs = async (page) => {
+const setMinknowFolderInput = async (page): Promise<void> => {
+  await page
+    .getByTestId("folder-input-MinKnow folder")
+    .setInputFiles(path.join(testDataDir, "minknow"));
+};
+
+const prepareFileInputs = async (page): Promise<void> => {
   await setSampleFileInput(page);
   await setMinknowFolderInput(page);
 };
@@ -21,18 +32,19 @@ const prepareFileInputs = async (page) => {
 const getDownloadOutputButton = async (win: Page): Promise<Locator> =>
   await win.getByRole("button", { name: /Download output zip/ });
 
-const relaunchApp = async (page) => {
+const relaunchApp = async (page): Promise<void> => {
   await page.reload();
   return page;
 };
 
-test.beforeEach(async ({page}) => {
+test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await shared.clearLocalStorage(page);
 });
 
-test("can see welcome screen and run form, fill in parameters form and run Piranha",
-  async ({page}) => {
+test("can see welcome screen and run form, fill in parameters form and run Piranha", async ({
+  page,
+}) => {
   await shared.completeWelcomeScreenForm(page, true);
   await prepareFileInputs(page);
   await shared.fillRunParameters(page);
@@ -72,25 +84,34 @@ test("can see welcome screen and run form, fill in parameters form and run Piran
   expect(download.suggestedFilename()).toBe(`${runId}.zip`);
 });
 
-test("can see errors when submit incomplete welcome screen settings", async ({page}) => {
+test("can see errors when submit incomplete welcome screen settings", async ({
+  page,
+}) => {
   await shared.expectErrorsOnIncompleteWelcomeScreen(page, true);
 });
 
-test("can see errors when submit incomplete run parameters", async ({page}) => {
+test("can see errors when submit incomplete run parameters", async ({
+  page,
+}) => {
   await shared.completeWelcomeScreenForm(page, true);
-  await shared.expectErrorsOnIncompleteRunParameters(page, true, setSampleFileInput, setMinknowFolderInput);
+  await shared.expectErrorsOnIncompleteRunParameters(
+    page,
+    true,
+    setSampleFileInput,
+    setMinknowFolderInput,
+  );
 });
 
-test("can see errors when submit incomplete settings", async ({page}) => {
+test("can see errors when submit incomplete settings", async ({ page }) => {
   await shared.completeWelcomeScreenForm(page, true);
   await prepareFileInputs(page);
   await shared.expectErrorsOnIncompleteSettings(page);
 });
 
-test("can change language", async ({page}) => {
+test("can change language", async ({ page }) => {
   await shared.testCanChangeLanguage(page, relaunchApp);
 });
 
-test("user and run settings are persisted", async ({page}) => {
+test("user and run settings are persisted", async ({ page }) => {
   await shared.testUserAndRunSettingsArePersisted(page, true, relaunchApp);
 });

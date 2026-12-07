@@ -25,5 +25,3 @@ export const initialiseTest = async (): Promise<ElectronApplication> => {
 export const getWindow = async (app: ElectronApplication): Promise<Page> => {
   return await app.firstWindow();
 };
-
-
