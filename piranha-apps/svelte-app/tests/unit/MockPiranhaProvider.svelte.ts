@@ -41,7 +41,7 @@ let downloadError = $state(null);
 export const mockPiranhaProvider = async (
   values: Partial<ProviderMock>,
 ): void => {
-  // initialiseStore should have been called prior to mocking the API, as the mode
+  // initialiseStore should have been called prior to mocking the provider, as the mode
   // (web or electron) selected for the store determines the API class which is
   // initialised.
   initialisePiranhaProvider();
