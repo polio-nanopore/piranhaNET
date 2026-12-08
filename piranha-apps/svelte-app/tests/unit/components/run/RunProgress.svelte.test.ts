@@ -60,7 +60,7 @@ describe("RunProgress", () => {
     expect(screen.queryByTestId("run-progress-check")).toBeNull();
   };
 
-  const testNewRunClearsLog = async (piranhaAPI): Promise<void> => {
+  const testNewRunClearsLog = async (piranhaProvider): Promise<void> => {
     renderInI18nTestContext(RunProgress);
     await expectTranslations(
       (text) => {
@@ -74,7 +74,7 @@ describe("RunProgress", () => {
     );
     const button = screen.getByTestId("new-run");
     await user.click(button);
-    expect(piranhaAPI.clearRun).toHaveBeenCalled();
+    expect(piranhaProvider.clearRun).toHaveBeenCalled();
   };
 
   describe("electron mode", () => {

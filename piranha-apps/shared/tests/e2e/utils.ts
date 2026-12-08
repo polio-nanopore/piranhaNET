@@ -1,11 +1,10 @@
-import {expect, Locator, Page } from "@playwright/test";
+import { expect, Locator, Page } from "@playwright/test";
 import pkg from "../../../package.json" with { type: "json" };
-import {getWindow, launchApp} from "../../../piranha-electron/tests/e2e/utils";
 
 export const piranhaNETVersion = (): string => pkg.version;
 export const semanticVersionRegex = /[0-9]+\.[0-9]+\.[0-9]+(-[a-z]+)?$/;
 
-export const clearLocalStorage = async (page: Page) => {
+export const clearLocalStorage = async (page: Page): Promise<void> => {
   await page.evaluate(() => {
     localStorage.removeItem("lang");
     localStorage.removeItem("userSettings");
@@ -16,10 +15,10 @@ export const clearLocalStorage = async (page: Page) => {
 export const getAboutLink = async (page: Page): Promise<Locator> =>
   await page.getByTestId("nav-about");
 
-export const expectAboutTitle = async (page:Page): Promise<void> =>
+export const expectAboutTitle = async (page: Page): Promise<void> =>
   await expect(await page.getByText("About PiranhaNET")).toBeVisible();
 
-export const expectPiranhaVersion = async (page:Page): Promise<void> =>
+export const expectPiranhaVersion = async (page: Page): Promise<void> =>
   await expect(await page.getByText("Piranha v1.6.3")).toBeVisible();
 
 // Run Parameters
@@ -58,15 +57,15 @@ const getPositiveControl = async (page: Page): Promise<Locator> =>
 const getNegativeControl = async (page: Page): Promise<Locator> =>
   await page.getByLabel(/Negative control/);
 
-const getContinueButton = async (page: Page): Promise<Locator> =>
+export const getContinueButton = async (page: Page): Promise<Locator> =>
   await page.getByRole("button", { name: /Continue/ });
-const getRunButton = async (page: Page): Promise<Locator> =>
+export const getRunButton = async (page: Page): Promise<Locator> =>
   await page.getByRole("button", { name: /Run Piranha/ });
 export const getLog = async (page: Page): Promise<Locator> =>
   await page.getByTestId("logs");
-const getCancelButton = async (page: Page): Promise<Locator> =>
+export const getCancelButton = async (page: Page): Promise<Locator> =>
   await page.getByRole("button", { name: /Cancel Run/ });
-const getNewRunButton = async (page: Page): Promise<Locator> =>
+export const getNewRunButton = async (page: Page): Promise<Locator> =>
   await page.getByRole("button", { name: "New Run" });
 
 const expectErrorMessage = async (
@@ -84,13 +83,15 @@ const expectErrorMessage = async (
 };
 
 export const getProgressSpinner = async (page: Page): Promise<Locator> =>
-  await page.getByTestId("run-progress-spinner")
-
+  await page.getByTestId("run-progress-spinner");
 
 const getFieldFromDialogButton = (buttonElement: Locator): Locator =>
   buttonElement.locator("..");
 
-export const completeWelcomeScreenForm = async (page: Page, isWeb = false): Promise<void> => {
+export const completeWelcomeScreenForm = async (
+  page: Page,
+  isWeb = false,
+): Promise<void> => {
   await expect(
     await page.getByText("PiranhaNET", { exact: true }),
   ).toBeVisible();
@@ -126,7 +127,7 @@ export const fillRunParameters = async (win: Page): Promise<void> => {
   await notesInput.fill("some test notes");
 };
 
-export const expectHelpTextOnHover = async (page: Page) => {
+export const expectHelpTextOnHover = async (page: Page): Promise<void> => {
   const tooltipTrigger = await page
     .locator("button[data-slot='tooltip-trigger']")
     .nth(0);
@@ -157,7 +158,10 @@ export const startPiranhaRun = async (page: Page): Promise<void> => {
   await runButton.click();
 };
 
-export const expectSuccessfulRunLog = async (page: Page, isWeb = false): Promise<void> => {
+export const expectSuccessfulRunLog = async (
+  page: Page,
+  isWeb = false,
+): Promise<void> => {
   // See expected start run text in log
   const log = await getLog(page);
   await expect(log).toHaveText(/Building DAG of jobs.../, { timeout: 15_000 });
@@ -193,7 +197,10 @@ export const expectSuccessfulRunLog = async (page: Page, isWeb = false): Promise
   await expect(log).toHaveText(/Piranha run finished/);
 };
 
-export const expectErrorsOnIncompleteWelcomeScreen = async (page: Page, isWeb = false) => {
+export const expectErrorsOnIncompleteWelcomeScreen = async (
+  page: Page,
+  isWeb = false,
+): Promise<void> => {
   await expect(await getContinueButton(page)).toBeVisible({
     timeout: 300_000,
   });
@@ -213,9 +220,12 @@ export const expectErrorsOnIncompleteWelcomeScreen = async (page: Page, isWeb = 
   }
 };
 
-export const expectErrorsOnIncompleteRunParameters = async (page: Page, isWeb = false,
-                                                            setSamplesFileInput,
-                                                            setMinknowFolderInput) => {
+export const expectErrorsOnIncompleteRunParameters = async (
+  page: Page,
+  isWeb = false,
+  setSamplesFileInput,
+  setMinknowFolderInput,
+): Promise<void> => {
   // click run on next screen - should get errors on all parameters except threads, and also on run settings
   const runButton = await getRunButton(page);
   await runButton.click();
@@ -284,7 +294,9 @@ export const expectErrorsOnIncompleteRunParameters = async (page: Page, isWeb = 
   await expectErrorMessage(threadsInput, false);
 };
 
-export const expectErrorsOnIncompleteSettings = async (page: Page) => {
+export const expectErrorsOnIncompleteSettings = async (
+  page: Page,
+): Promise<void> => {
   const userSettings = await getUserSettings(page);
   await userSettings.click();
   // Clear username and institute - should see errors on both when press Run
@@ -313,7 +325,10 @@ export const expectErrorsOnIncompleteSettings = async (page: Page) => {
   await expectErrorMessage(instituteInput, false);
 };
 
-export const testCanChangeLanguage = async (page: Page, relaunchApp) => {
+export const testCanChangeLanguage = async (
+  page: Page,
+  relaunchApp,
+): Promise<void> => {
   let title = await page.getByTestId("welcome");
   await expect(title).toHaveText(/Welcome to PiranhaNET/);
 
@@ -351,7 +366,11 @@ export const testCanChangeLanguage = async (page: Page, relaunchApp) => {
   );
 };
 
-export const testUserAndRunSettingsArePersisted =  async (page: Page, isWeb: boolean, relaunchApp) => {
+export const testUserAndRunSettingsArePersisted = async (
+  page: Page,
+  isWeb: boolean,
+  relaunchApp,
+): Promise<void> => {
   await completeWelcomeScreenForm(page, isWeb);
   let protocol = await getProtocol(page);
   await protocol.click();
@@ -384,7 +403,9 @@ export const testUserAndRunSettingsArePersisted =  async (page: Page, isWeb: boo
   const instituteInput = await getInstituteInput(page);
   await expect(instituteInput).toHaveValue("Test Institute");
   if (!isWeb) {
-    const outputFolderField = await page.getByTestId("output-folder-field-value");
+    const outputFolderField = await page.getByTestId(
+      "output-folder-field-value",
+    );
     await expect(outputFolderField).toHaveText(/\/test-results/);
   }
 

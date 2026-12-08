@@ -1,4 +1,7 @@
-import {semanticVersionRegex, expectAboutTitle} from "../../../shared/tests/e2e/utils";
+import {
+  semanticVersionRegex,
+  expectAboutTitle,
+} from "../../../shared/tests/e2e/utils";
 import { expect, test } from "@playwright/test";
 
 test("can see versions on about page", async ({ page }) => {

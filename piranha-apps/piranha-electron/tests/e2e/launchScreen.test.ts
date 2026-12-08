@@ -2,7 +2,6 @@ import { test, expect, Locator, Page } from "@playwright/test";
 import { initialiseTest, launchApp, getWindow } from "./utils";
 import * as shared from "../../../shared/tests/e2e/utils";
 import Docker from "dockerode";
-import {expectErrorsOnIncompleteWelcomeScreen} from "../../../shared/tests/e2e/utils";
 
 let electronApp;
 const docker = new Docker();
@@ -34,7 +33,7 @@ const initialiseFileDialogHandler = async (): Promise<void> => {
   });
 };
 
-const relaunchApp = async () => {
+const relaunchApp = async (): Promise<void> => {
   await electronApp.close();
   electronApp = await launchApp();
   return await getWindow(electronApp);
@@ -67,9 +66,9 @@ test("can see welcome screen and run form, fill in parameters form and run Piran
 
   await shared.fillRunParameters(win);
 
-  await shared.expectHelpTextOnHover(page);
+  await shared.expectHelpTextOnHover(win);
 
-  await fillRunSettings(win);
+  await shared.fillRunSettings(win);
 
   // Open and edit Piranha Output settings
   const settings = await shared.getSettings(win);
@@ -106,7 +105,7 @@ test("can see errors when submit incomplete welcome screen settings", async () =
 test("can see errors when submit incomplete run parameters", async () => {
   const win = await getWindow(electronApp);
   await shared.completeWelcomeScreenForm(win);
-  await expectErrorsOnIncompleteRunParameters(win);
+  await shared.expectErrorsOnIncompleteRunParameters(win);
 });
 
 test("can see errors when submit incomplete settings", async () => {
@@ -116,12 +115,12 @@ test("can see errors when submit incomplete settings", async () => {
 });
 
 test("can change language", async () => {
-  let win = await getWindow(electronApp);
+  const win = await getWindow(electronApp);
   await shared.testCanChangeLanguage(win, relaunchApp);
 });
 
 test("user and run settings are persisted", async () => {
-  let win = await getWindow(electronApp);
+  const win = await getWindow(electronApp);
   await shared.testUserAndRunSettingsArePersisted(win, false, relaunchApp);
 });
 
@@ -129,10 +128,10 @@ test("cancel button ends run and kills docker container", async () => {
   // Cancel button is currently only implemented in Electron
   // Run job
   const win = await getWindow(electronApp);
-  await completeWelcomeScreenForm(win);
-  await fillRunParameters(win);
-  await fillRunSettings(win);
-  const runButton = await getRunButton(win);
+  await shared.completeWelcomeScreenForm(win);
+  await shared.fillRunParameters(win);
+  await shared.fillRunSettings(win);
+  const runButton = await shared.getRunButton(win);
   await runButton.click();
   await expect(await win.getByTestId("run-progress-spinner")).toBeVisible();
 
@@ -140,13 +139,13 @@ test("cancel button ends run and kills docker container", async () => {
   await win.waitForTimeout(2000);
   expect(await piranhaIsRunning()).toBe(true);
 
-  const cancelButton = await getCancelButton(win);
+  const cancelButton = await shared.getCancelButton(win);
   await cancelButton.click();
   const cancelling = await win.getByTestId("cancelling");
   await expect(cancelling).toBeVisible();
   const log = await win.getByTestId("logs");
   await expect(log).toHaveText(/Run cancelled by user/, { timeout: 30_000 });
-  await expect(await getNewRunButton(win)).toBeEnabled();
+  await expect(await shared.getNewRunButton(win)).toBeEnabled();
   await expect(await win.getByTestId("run-progress-x")).toBeVisible;
 
   // Confirm docker no longer running
