@@ -73,7 +73,8 @@ test("can see welcome screen and run form, fill in parameters form and run Piran
   expect(downloadButton).toBeEnabled();
 
   // Can download output zip, which should be named after the run id
-  const log = await shared.getLog(page).textContent();
+  const logEl = await shared.getLog(page);
+  const log = logEl.textContent();
   const runId = log.match(/^Starting run Test_Name with run id (.*)$/)[1];
 
   const downloadPromise = page.waitForEvent("download");

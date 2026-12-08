@@ -128,7 +128,7 @@ Run unit tests with `npm run test:unit`.
 Run integration tests with `npm run test-electron:integration`.
 Run unit and integration tests with coverage using `npm run coverage`
 
-Run Playwright e2e tests with `npm run test-electron:e2e`.
+Run Playwright e2e tests for the Electron app with `npm run test-electron:e2e`.
 
 In order to run the Playwright tests on GitHub Actions, the `test-electron:e2e` script uses xvfb, a virtual display for use on
 systems without a default display driver. See [here](https://www.electronjs.org/docs/latest/tutorial/testing-on-headless-ci) for more details.
@@ -137,6 +137,12 @@ The `test-electron:e2e` script also pre-builds the app, as Playwright needs to u
 
 To see additional logging during the e2e tests, you can switch on debug logging by changing the `test-electron:e2e` script to:
 `electron-vite piranha-electron/build && DEBUG=pw:api xvfb-run npx playwright test`
+
+Run Playwright e2e tests for the web app:
+
+- Run the api with `./scripts/build-and-run-docker-dev` from the `piranha-api` folder
+- Run the web app with `npm run dev-web`
+- Run the tests with `npm run test-web:e2e`
 
 ### Lint
 
