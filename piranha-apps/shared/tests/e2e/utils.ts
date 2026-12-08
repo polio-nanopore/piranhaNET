@@ -20,7 +20,9 @@ export const expectAboutTitle = async (page: Page): Promise<void> =>
   await expect(await page.getByText("About PiranhaNET")).toBeVisible();
 
 export const expectPiranhaVersion = async (page: Page): Promise<void> =>
-  await expect(await page.getByText(`Piranha v${piranhaVersion()}`)).toBeVisible();
+  await expect(
+    await page.getByText(`Piranha v${piranhaVersion()}`),
+  ).toBeVisible();
 
 // Run Parameters
 const getNameInput = async (page: Page): Promise<Locator> =>
