@@ -66,9 +66,9 @@ test("can see welcome screen and run form, fill in parameters form and run Piran
 
   await shared.fillRunParameters(win);
 
-  await shared.expectHelpTextOnHover(page);
+  await shared.expectHelpTextOnHover(win);
 
-  await fillRunSettings(win);
+  await shared.fillRunSettings(win);
 
   // Open and edit Piranha Output settings
   const settings = await shared.getSettings(win);
@@ -105,7 +105,7 @@ test("can see errors when submit incomplete welcome screen settings", async () =
 test("can see errors when submit incomplete run parameters", async () => {
   const win = await getWindow(electronApp);
   await shared.completeWelcomeScreenForm(win);
-  await expectErrorsOnIncompleteRunParameters(win);
+  await shared.expectErrorsOnIncompleteRunParameters(win);
 });
 
 test("can see errors when submit incomplete settings", async () => {
@@ -128,10 +128,10 @@ test("cancel button ends run and kills docker container", async () => {
   // Cancel button is currently only implemented in Electron
   // Run job
   const win = await getWindow(electronApp);
-  await completeWelcomeScreenForm(win);
-  await fillRunParameters(win);
-  await fillRunSettings(win);
-  const runButton = await getRunButton(win);
+  await shared.completeWelcomeScreenForm(win);
+  await shared.fillRunParameters(win);
+  await shared.fillRunSettings(win);
+  const runButton = await shared.getRunButton(win);
   await runButton.click();
   await expect(await win.getByTestId("run-progress-spinner")).toBeVisible();
 

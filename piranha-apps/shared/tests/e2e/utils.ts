@@ -57,9 +57,9 @@ const getPositiveControl = async (page: Page): Promise<Locator> =>
 const getNegativeControl = async (page: Page): Promise<Locator> =>
   await page.getByLabel(/Negative control/);
 
-const getContinueButton = async (page: Page): Promise<Locator> =>
+export const getContinueButton = async (page: Page): Promise<Locator> =>
   await page.getByRole("button", { name: /Continue/ });
-const getRunButton = async (page: Page): Promise<Locator> =>
+export const getRunButton = async (page: Page): Promise<Locator> =>
   await page.getByRole("button", { name: /Run Piranha/ });
 export const getLog = async (page: Page): Promise<Locator> =>
   await page.getByTestId("logs");

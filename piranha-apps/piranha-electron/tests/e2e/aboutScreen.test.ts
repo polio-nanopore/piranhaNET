@@ -13,8 +13,8 @@ test("can navigate to About screen and see expected versions", async () => {
   const aboutLink = await shared.getAboutLink(win);
   await aboutLink.click();
 
-  await shared.expectAboutTitle(page);
-  await shared.expectPiranhaVersion(page);
+  await shared.expectAboutTitle(win);
+  await shared.expectPiranhaVersion(win);
 
   const expectedPiranhaNETVersion = shared.piranhaNETVersion();
   expect(expectedPiranhaNETVersion.length).toBeGreaterThan(4); //sanity check
