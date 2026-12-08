@@ -42,6 +42,8 @@ describe("piranhaRunner", () => {
     );
     const testOutputPath = join(__dirname, "../../../../../test-results");
 
+    const testPhyloDataFolderPath = join(__dirname, "../../../../../test-data/supp_data");
+
     if (!fs.existsSync(testOutputPath)) {
       fs.mkdirSync(testOutputPath);
     }
@@ -53,7 +55,7 @@ describe("piranhaRunner", () => {
           notes: "test notes",
           samplesFilePath: join(testDataPath, samplesFileName),
           minKnowFolderPath: join(testDataPath, "minknow"),
-
+          phyloDataFolderPath: testPhyloDataFolderPath,
           outputFolderPath: testOutputPath,
           threads: 10,
           //run settings
@@ -95,6 +97,8 @@ describe("piranhaRunner", () => {
     // run settings
     expect(outputText).toContain("Setting positive_control: pos");
     expect(outputText).toContain("Setting negative_control: neg");
+    expect(outputText).toContain("Setting run_phylo: True");
+    expect(outputText).toContain("Setting supplementary_datadir: /data/run_data/supplementary_data_dir");
     // piranha output settings
     expect(outputText).toContain("Setting overwrite: True");
     expect(outputText).toContain("Setting no_temp: True");
