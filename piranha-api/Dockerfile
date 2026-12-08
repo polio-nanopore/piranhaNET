@@ -1,4 +1,4 @@
-FROM polionanopore/piranha:latest
+FROM polionanopore/piranha:1.6.6
 
 # Add our dependencies to the existing conda venv from the base image
 RUN /venv/bin/pip install fastapi[standard] uvicorn shortuuid aiofiles pydantic
