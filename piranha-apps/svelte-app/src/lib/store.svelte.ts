@@ -49,6 +49,7 @@ export const appState: AppState = $state({
   apiUrl: null,
   doneInitialValidate: false,
   doneInitialSubmit: false,
+  availableSampleNames: []
 });
 
 // When in webmode, we keep references to the uploaded files themselves separately from the name strings displayed

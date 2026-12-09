@@ -25,7 +25,7 @@
   import { i18n } from "$lib/i18n.svelte";
   import { PiranhaWebProvider } from "$lib/piranhaProvider/piranhaWebProvider.svelte";
   import { PiranhaElectronProvider } from "$lib/piranhaProvider/piranhaElectronProvider.svelte";
-  import { validateSamplesFile } from "../../lib/validation";
+  import { validateSamplesFile, validateControlSample } from "../../lib/validation";
 
   let errors = $state<Record<string, string[]>>({});
 
@@ -39,6 +39,7 @@
     if (filePath) {
       let error;
       let samplesFileText;
+      let availableSamples = [];
       try {
         if (isWeb()) {
           samplesFileText = await webFiles.samplesFileList[0].text();
@@ -59,9 +60,12 @@
         );
         if (!validateResult.success) {
           error = `${validateResult.message}. ${m.formsErrorSamplesFileFixFile()}`;
+        } else {
+          availableSamples = validateResult.sampleNames;
         }
       }
-
+      availableSamples.sort();
+      appState.availableSampleNames = availableSamples;
       if (error) {
         ctx.addIssue({
           code: "custom",
@@ -69,33 +73,73 @@
           path: ["samplesFilePath"],
         });
       }
+
+      // Having validated the sample file, also validate the controls, to check that they are in the list of available
+      // samples.
+      if (!error) {
+        if (data.positiveControl) {
+          const posControlResult = validateControlSample(data.positiveControl, availableSamples);
+          if (!posControlResult.success) {
+            ctx.addIssue({
+              code: "custom",
+              message: posControlResult.message,
+              path: ["positiveControl"],
+            });
+          }
+        }
+        if (data.negativeControl) {
+          const negControlResult = validateControlSample(data.negativeControl, availableSamples);
+          if (!negControlResult.success) {
+            ctx.addIssue({
+              code: "custom",
+              message: negControlResult.message,
+              path: ["negativeControl"],
+            });
+          }
+        }
+      }
     }
   });
 
   async function validate(): Promise<boolean> {
+    // Validate after every change after initial failed submit, so user
+    // can see when form becomes valid, but doesn't get loads of errors
+    // when they're first filling the form
+    // Make a special case for samples file - even before we've done a
+    // first submit we do want to validate and show errors for any changes since
+    // this impacts whether there are any samples to select as positive or negative
+    // controls in run settings.
+    // The simplest way to do this is to always validate, but only show errors
+    // for samples file pre-submit
     const result = await schema.safeParseAsync({
       ...runParameters,
       ...settings,
     });
+    let fieldErrors = {};
     if (!result.success) {
-      errors = result.error.flatten().fieldErrors;
-    } else {
-      errors = {};
+      fieldErrors = result.error.flatten().fieldErrors;
+      // Only show error for non-empty samples file with errors
+      if (!appState.doneInitialSubmit) {
+        if (fieldErrors.samplesFilePath &&
+            runParameters.samplesFilePath) {
+          fieldErrors = {samplesFilePath: fieldErrors.samplesFilePath}
+        } else {
+          fieldErrors = {};
+        }
+      }
     }
+    errors = fieldErrors;
     appState.doneInitialValidate = true;
     return result.success;
   }
 
   async function onChange(): Promise<void> {
-    // validate after every change after initial failed submit, so user
-    // can see when form becomes valid;
-    if (appState.doneInitialSubmit) {
-      await validate();
-    }
+    await validate();
   }
 
   async function onSubmit(e: SubmitEvent): Promise<void> {
     e.preventDefault();
+    appState.doneInitialSubmit = true;
     const valid = await validate();
     if (valid) {
       if (isWeb()) {
@@ -121,7 +165,6 @@
         );
       }
     }
-    appState.doneInitialSubmit = true;
   }
 
   // We may be reloading after a language change - validate in new language if initial submit has been done

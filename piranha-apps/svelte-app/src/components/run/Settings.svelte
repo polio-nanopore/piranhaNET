@@ -16,6 +16,7 @@
   } from "./RunFormSchema";
   import UserSettings from "./UserSettings.svelte";
   import FileSelect from "../forms/FileSelect.svelte";
+  import SamplesSelect from "../forms/SamplesSelect.svelte";
 
   const RUN_SETTINGS_SECTION = "runSettings";
   const PIRANHA_OUTPUT_SETTINGS_SECTION = "piranhaOutputSettings";
@@ -120,11 +121,11 @@
               error={errors.positiveControl}
               labelFor="positive-control-field"
             >
-              <Input
+              <SamplesSelect
                 id="positive-control-field"
                 bind:value={settings.positiveControl}
-                oninput={handleRunSettingsChange}
-              ></Input>
+                onchange={handleRunSettingsChange}
+              ></SamplesSelect>
             </FormField>
             <FormField
               label={m.settingNegativeControl()}
@@ -132,11 +133,11 @@
               error={errors.negativeControl}
               labelFor="negative-control-field"
             >
-              <Input
+              <SamplesSelect
                 id="negative-control-field"
                 bind:value={settings.negativeControl}
-                oninput={handleRunSettingsChange}
-              ></Input>
+                onchange={handleRunSettingsChange}
+              ></SamplesSelect>
             </FormField>
             {#if !isWeb()}
               <FormField
