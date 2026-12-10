@@ -8,6 +8,7 @@
   import { piranhaProvider } from "$lib/piranhaProvider/piranhaProvider.svelte";
   import { runParameters, settings, isWeb } from "$lib/store.svelte";
   import { PiranhaWebProvider } from "../../lib/piranhaProvider/piranhaWebProvider.svelte.js";
+  import type {PiranhaSettingsElectron} from "../../types";
 
   let logEl;
   const ansi = new ansi_up.AnsiUp();
@@ -89,7 +90,7 @@
       {#if !isWeb()}
         {m.settingOutputFolder()}:
         <span class="font-bold" data-testid="run-progress-output-folder"
-          >{settings.outputFolderPath}</span
+          >{(settings as PiranhaSettingsElectron).outputFolderPath}</span
         >
       {/if}
       {#if piranhaProvider.runSucceeded}

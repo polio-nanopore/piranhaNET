@@ -2,7 +2,7 @@
   import { Button } from "$lib/shadcn/ui/button";
   import { m } from "../../paraglide/messages";
   import type { AppMode } from "../../types";
-  import type { FileDialogFilters } from "../../shared/types";
+  import type {FileDialogFilters, PiranhaElectronWindowAPI} from "../../shared/types";
 
   let {
     mode,
@@ -19,15 +19,15 @@
     id: string;
     selectFolder: boolean;
     filters?: FileDialogFilters;
-    onchange: (value?: string, fileListValue?: FileList) => void;
+    onchange: (value?: string, fileListValue?: FileList | null) => void;
     value: string;
-    fileListValue: FileList;
+    fileListValue?: FileList | null;
   } = $props();
 
   let fileInput;
 
   const showElectronDialog = async (): Promise<void> => {
-    const selected = await window.api.showFileDialog({
+    const selected = await (window.api as PiranhaElectronWindowAPI).showFileDialog({
       title,
       selectFolder,
       filters,
@@ -50,7 +50,7 @@
   const onWebDialogChange = (e): void => {
     fileListValue = e.target.files;
     // convert list to string value for form validation and user feedback.
-    if (fileListValue.length) {
+    if (fileListValue?.length) {
       if (selectFolder) {
         // We're using webkitdirectory so we don't get the folder name,
         // just the individual file entries. We can get the folder name from any entry's webkitRelativePath
@@ -59,7 +59,7 @@
         value = fileListValue[0].name;
       }
     } else {
-      value = null;
+      value = "";
     }
     if (onchange) {
       onchange(value, fileListValue);
@@ -67,7 +67,7 @@
   };
 
   const acceptExtensions = $derived(
-    filters.flatMap((f) => f.extensions.map((e) => `.${e}`)),
+    filters?.flatMap((f) => f.extensions.map((e) => `.${e}`)) || []
   );
 
   let placeholder = $derived(
@@ -89,7 +89,6 @@
         data-testid={`folder-input-${title}`}
         type="file"
         webkitdirectory
-        directory
         onchange={onWebDialogChange}
         style="display: none"
       />

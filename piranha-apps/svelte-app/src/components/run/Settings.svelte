@@ -6,7 +6,12 @@
   import { m } from "../../paraglide/messages";
   import { settings, isWeb } from "$lib/store.svelte";
   import FormField from "../forms/FormField.svelte";
-  import { PiranhaProtocol, PiranhaOrientation } from "../../types";
+  import {
+    PiranhaProtocol,
+    PiranhaOrientation,
+    type PiranhaSettingsElectron,
+    type PiranhaSettingsCommon, type RunSettings
+  } from "../../types";
   import { persistentSettingsStore } from "../../lib/persistentSettingsStore";
   import {
     runSettingsFormSchema,
@@ -49,7 +54,7 @@
         PIRANHA_OUTPUT_SETTINGS_SECTION,
       ),
       sectionNameIfErrors(userSettingsFormSchema, USER_SETTINGS_SECTION),
-    ].filter((s) => !!s),
+    ].filter((s) => !!s) as string[]
   );
 
   // on sectionsWithError change - add any sections with error to openSections which are not currently open
@@ -60,7 +65,7 @@
   });
 
   const handleRunSettingsChange = (): void => {
-    persistentSettingsStore.saveRunSettings(settings);
+    persistentSettingsStore.saveRunSettings(settings as RunSettings);
     onchange();
   };
 </script>
@@ -96,11 +101,11 @@
             >
               <Select.Root
                 type="single"
-                bind:value={settings.protocol}
+                bind:value={(settings as RunSettings).protocol}
                 onValueChange={handleRunSettingsChange}
               >
                 <Select.Trigger class="w-full" id="protocol-field"
-                  >{settings.protocol}</Select.Trigger
+                  >{(settings as RunSettings).protocol}</Select.Trigger
                 >
                 <Select.Content>
                   {#each Object.values(PiranhaProtocol) as protocol (protocol)}
@@ -119,7 +124,7 @@
             >
               <Input
                 id="positive-control-field"
-                bind:value={settings.positiveControl}
+                bind:value={(settings as RunSettings).positiveControl}
                 oninput={handleRunSettingsChange}
               ></Input>
             </FormField>
@@ -131,7 +136,7 @@
             >
               <Input
                 id="negative-control-field"
-                bind:value={settings.negativeControl}
+                bind:value={(settings as RunSettings).negativeControl}
                 oninput={handleRunSettingsChange}
               ></Input>
             </FormField>
@@ -157,11 +162,11 @@
             >
               <Select.Root
                 type="single"
-                bind:value={settings.orientation}
+                bind:value={(settings as PiranhaSettingsCommon).orientation}
                 onValueChange={onchange}
               >
                 <Select.Trigger class="w-full" id="orientation-field"
-                  >{settings.orientation}</Select.Trigger
+                  >{(settings as PiranhaSettingsCommon).orientation}</Select.Trigger
                 >
                 <Select.Content>
                   {#each Object.values(PiranhaOrientation) as orientation (orientation)}
@@ -180,7 +185,7 @@
             >
               <Input
                 id="output-prefix-field"
-                bind:value={settings.outputPrefix}
+                bind:value={(settings as PiranhaSettingsCommon).outputPrefix}
                 oninput={onchange}
               ></Input>
             </FormField>
@@ -194,7 +199,7 @@
                 >
                   <Switch
                     id="overwrite-output-field"
-                    bind:checked={settings.overwriteOutput}
+                    bind:checked={(settings as PiranhaSettingsElectron).overwriteOutput}
                     onCheckedChange={onchange}
                   ></Switch>
                 </FormField>
@@ -207,7 +212,7 @@
               >
                 <Switch
                   id="output-intermediate-files-field"
-                  bind:checked={settings.outputIntermediateFiles}
+                  bind:checked={(settings as PiranhaSettingsCommon).outputIntermediateFiles}
                   onCheckedChange={onchange}
                 ></Switch>
               </FormField>
@@ -219,7 +224,7 @@
               >
                 <Switch
                   id="all-metadata-to-header-field"
-                  bind:checked={settings.allMetadataToHeader}
+                  bind:checked={(settings as PiranhaSettingsCommon).allMetadataToHeader}
                   onCheckedChange={onchange}
                 ></Switch>
               </FormField>
@@ -232,7 +237,7 @@
                 >
                   <Switch
                     id="date-stamp-field"
-                    bind:checked={settings.dateStamp}
+                    bind:checked={(settings as PiranhaSettingsElectron).dateStamp}
                     onCheckedChange={onchange}
                   ></Switch>
                 </FormField>

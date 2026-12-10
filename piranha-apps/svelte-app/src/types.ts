@@ -12,6 +12,11 @@ export interface AppState {
   doneInitialValidate: boolean;
 }
 
+export interface WebFiles {
+  samplesFileList: null | FileList;
+  minknowFileList: null | FileList;
+}
+
 export interface PiranhaRunParametersCommon {
   runName: string;
   notes: string;

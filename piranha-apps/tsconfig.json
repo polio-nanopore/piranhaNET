@@ -2,6 +2,7 @@
   "files": [],
   "references": [{ "path": "./tsconfig.node.json" }, { "path": "./tsconfig.web.json" }],
   "compilerOptions": {
+    "strict": true,
     "paths": {
       "$lib": ["./svelte-app/src/lib"],
       "$lib/*": ["./svelte-app/src/lib/*"]

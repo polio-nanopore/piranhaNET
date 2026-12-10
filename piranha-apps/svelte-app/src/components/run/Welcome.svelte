@@ -10,7 +10,7 @@
   import { runParameters, settings, isWeb } from "../../lib/store.svelte.js";
 
   const { onpersist } = $props();
-  let errors = $state<Record<string, string[]>>({});
+  let errors = $state<Record<string, string[] | undefined>>({});
   let validateOnEachChange = false;
   const schema = isWeb()
     ? userSettingsFormSchemaWeb
@@ -21,7 +21,7 @@
   function validate(): boolean {
     const result = formSchema.safeParse({ ...runParameters, ...settings });
     if (!result.success) {
-      errors = result.error.flatten().fieldErrors;
+      errors = z.flattenError(result.error).fieldErrors;
     } else {
       errors = {};
     }

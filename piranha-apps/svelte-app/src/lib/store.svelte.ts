@@ -1,4 +1,4 @@
-import type { AppMode, AppState, PiranhaRunParameters } from "../types";
+import type { AppMode, AppState, PiranhaRunParameters, PiranhaSettingsElectron, PiranhaSettingsWeb} from "../types";
 import { PiranhaOrientation, PiranhaProtocol } from "../types";
 import { persistentSettingsStore } from "./persistentSettingsStore";
 
@@ -37,7 +37,7 @@ export const defaultPiranhaOutputSettingsElectron = {
   dateStamp: false,
 };
 
-export const settings = $state({});
+export const settings = $state<{} | PiranhaSettingsWeb | PiranhaSettingsElectron>({});
 
 export const appState: AppState = $state({
   mode: null,
@@ -48,7 +48,7 @@ export const appState: AppState = $state({
 
 // When in webmode, we keep references to the uploaded files themselves separately from the name strings displayed
 // and used for validation. These are bound to the file selects.
-export const webFiles = $state({
+export const webFiles = $state<WebFiles>({
   samplesFileList: null,
   minknowFileList: null,
 });

@@ -5,6 +5,7 @@
     "piranha-electron/src/preload/**/*"
   ],
   "compilerOptions": {
+    "strict": true,
     "composite": true,
     "types": ["electron-vite/node"]
   }

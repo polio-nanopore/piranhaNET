@@ -36,3 +36,17 @@ export interface FileDialogOptions {
   selectFolder: boolean;
   filters?: FileDialogFilters;
 }
+
+export interface PiranhaElectronWindowAPI {
+  runPiranha: (options: PiranhaRunOptionsElectron) => Promise<string>;
+  cancelRun: (abortId: string) => void;
+  showFileDialog: (options: FileDialogOptions) => Promise<string | null>;
+  readTextFile: (path: string) => Promise<string>;
+  openRunReport: (outputFolderBasePath: string, runOutputFolderName: string) => Promise<void>;
+  openRunOutputFolder: (outputFolderBasePath: string, runOutputFolderName: string) => Promise<void>;
+  onInitialized: (callback: () => void) => void;
+  onChunk: (callback: (chunk: ArrayBuffer) => void) => void;
+  onEnd: (callback: () => Promise<void>) => void;
+  onError: (callback: (messageKey: string, detail: string) => void) => void;
+  onRunCancelled: (callback: () => void) => void;
+}

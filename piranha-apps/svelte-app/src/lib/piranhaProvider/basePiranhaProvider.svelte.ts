@@ -37,6 +37,5 @@ export abstract class BasePiranhaProvider {
     this._error = null;
   }
 
-  abstract async piranhaVersions(): Promise<PiranhaVersions>;
   abstract get runSucceeded(): boolean;
 }

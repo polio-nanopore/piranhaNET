@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from "../../paraglide/messages";
+  import { z } from "zod";
   import { Button } from "$lib/shadcn/ui/button";
   import { Input } from "$lib/shadcn/ui/input";
   import { Textarea } from "$lib/shadcn/ui/textarea";
@@ -13,7 +14,7 @@
   } from "$lib/store.svelte";
   import {
     createPiranhaRunOptionsWeb,
-    createPiranhaRunOptionsElectron,
+    createPiranhaRunOptionsElectron, type PiranhaSettingsElectron, type PiranhaSettingsWeb, type PiranhaSettingsCommon,
   } from "../../types";
   import { piranhaProvider } from "$lib/piranhaProvider/piranhaProvider.svelte";
   import FileSelect from "../forms/FileSelect.svelte";
@@ -27,7 +28,7 @@
   import { PiranhaElectronProvider } from "$lib/piranhaProvider/piranhaElectronProvider.svelte";
   import { validateSamplesFile } from "../../lib/validation";
 
-  let errors = $state<Record<string, string[]>>({});
+  let errors = $state<Record<string, string[] | undefined>>({});
 
   let schema = isWeb()
     ? runParametersSchemaWeb()
@@ -35,27 +36,28 @@
 
   // Add sample file validation to the schema, which needs to be implemented differently in web/electron mode
   schema = schema.superRefine(async (data, ctx) => {
-    const filePath = data.samplesFilePath;
+    const filePath = data.samplesFilePath as string;
     if (filePath) {
       let error;
       let samplesFileText;
       try {
         if (isWeb()) {
-          samplesFileText = await webFiles.samplesFileList[0].text();
+          samplesFileText = await webFiles.samplesFileList![0]!.text();
         } else {
           samplesFileText = await (
             piranhaProvider as PiranhaElectronProvider
           ).readTextFile(filePath);
         }
       } catch (e) {
-        error = m.formsErrorSamplesFileUnreadable({ error: e.message });
+        const msg = e instanceof Error ? e.message : "";
+        error = m.formsErrorSamplesFileUnreadable({ error: msg });
       }
 
       // Validate file text
       if (!error) {
         const validateResult = validateSamplesFile(
           samplesFileText,
-          settings.allMetadataToHeader,
+          (settings as PiranhaSettingsCommon).allMetadataToHeader,
         );
         if (!validateResult.success) {
           error = `${validateResult.message}. ${m.formsErrorSamplesFileFixFile()}`;
@@ -78,7 +80,7 @@
       ...settings,
     });
     if (!result.success) {
-      errors = result.error.flatten().fieldErrors;
+      errors = z.flattenError(result.error).fieldErrors;
     } else {
       errors = {};
     }
@@ -94,26 +96,26 @@
     }
   }
 
-  async function onSubmit(e: SubmitEvent): Promise<void> {
+  async function onSubmit(e: Event): Promise<void> {
     e.preventDefault();
     const valid = await validate();
     if (valid) {
       if (isWeb()) {
         const runOptions = createPiranhaRunOptionsWeb(
           runParameters,
-          settings,
+          (settings as PiranhaSettingsWeb),
           i18n.lang,
         );
         // Do not await, so we get updates as they happen
         (piranhaProvider as PiranhaWebProvider).runPiranha(
           runOptions,
-          webFiles.samplesFileList[0],
-          webFiles.minknowFileList,
+          webFiles.samplesFileList![0],
+          webFiles.minknowFileList!,
         );
       } else {
         const runOptions = createPiranhaRunOptionsElectron(
           runParameters,
-          settings,
+          (settings as PiranhaSettingsElectron),
           i18n.lang,
         );
         await (piranhaProvider as PiranhaElectronProvider).runPiranha(
