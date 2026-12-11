@@ -94,40 +94,40 @@ describe("UserSettings", () => {
       await user.type(nameField, "New name");
       expect(settings.userName).toBe("New name");
       expect(onchange).toHaveBeenCalledTimes(9);
-      expect(persistentSettingsStore.saveUserSettings).toHaveBeenLastCalledWith(
-        {
-          ...settings,
-          userName: "New name",
-          institute: "Test Inst",
-          outputFolderPath: "/testOut",
-        },
-      );
+      expect(
+        persistentSettingsStore.saveUserSettingsElectron,
+      ).toHaveBeenLastCalledWith({
+        ...settings,
+        userName: "New name",
+        institute: "Test Inst",
+        outputFolderPath: "/testOut",
+      });
 
       const instField = screen.getByLabelText("Institute");
       await user.clear(instField);
       await user.type(instField, "New Inst");
       expect(settings.institute).toBe("New Inst");
       expect(onchange).toHaveBeenCalledTimes(18);
-      expect(persistentSettingsStore.saveUserSettings).toHaveBeenLastCalledWith(
-        {
-          ...settings,
-          userName: "New name",
-          institute: "New Inst",
-          outputFolderPath: "/testOut",
-        },
-      );
+      expect(
+        persistentSettingsStore.saveUserSettingsElectron,
+      ).toHaveBeenLastCalledWith({
+        ...settings,
+        userName: "New name",
+        institute: "New Inst",
+        outputFolderPath: "/testOut",
+      });
 
       await user.click(screen.getByLabelText("Output folder"));
       expect(settings.outputFolderPath).toBe("/newOut");
       expect(onchange).toHaveBeenCalledTimes(19);
-      expect(persistentSettingsStore.saveUserSettings).toHaveBeenLastCalledWith(
-        {
-          ...settings,
-          userName: "New name",
-          institute: "New Inst",
-          outputFolderPath: "/newOut",
-        },
-      );
+      expect(
+        persistentSettingsStore.saveUserSettingsElectron,
+      ).toHaveBeenLastCalledWith({
+        ...settings,
+        userName: "New name",
+        institute: "New Inst",
+        outputFolderPath: "/newOut",
+      });
     });
   });
 
@@ -145,6 +145,47 @@ describe("UserSettings", () => {
       await testRendersCommonFieldsAsExpected();
       expect(screen.queryByTestId("output-folder-field")).toBeNull();
       expect(screen.queryByTestId("output-folder-field-value")).toBeNull();
+    });
+
+    test("handles updates as expected", async () => {
+      const onchange = vi.fn();
+      const user = userEvent.setup();
+      mockPersistentSettingsStore({});
+
+      const mockShowFileDialog = vi.fn().mockImplementation(() => "/newOut");
+      window.api = {
+        showFileDialog: mockShowFileDialog,
+      };
+
+      render(RunRelatedComponentInTestContext, {
+        props: { componentName: "UserSettings", onchange, errors: {} },
+      });
+
+      const nameField = screen.getByLabelText("User name");
+      await user.clear(nameField);
+      await user.type(nameField, "New name");
+      expect(settings.userName).toBe("New name");
+      expect(onchange).toHaveBeenCalledTimes(9);
+      expect(
+        persistentSettingsStore.saveUserSettingsWeb,
+      ).toHaveBeenLastCalledWith({
+        ...settings,
+        userName: "New name",
+        institute: "Test Inst",
+      });
+
+      const instField = screen.getByLabelText("Institute");
+      await user.clear(instField);
+      await user.type(instField, "New Inst");
+      expect(settings.institute).toBe("New Inst");
+      expect(onchange).toHaveBeenCalledTimes(18);
+      expect(
+        persistentSettingsStore.saveUserSettingsWeb,
+      ).toHaveBeenLastCalledWith({
+        ...settings,
+        userName: "New name",
+        institute: "New Inst",
+      });
     });
   });
 });

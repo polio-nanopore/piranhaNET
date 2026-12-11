@@ -209,7 +209,7 @@ describe("FileSelect", () => {
       await user.click(button);
 
       expect(input.files).toBe(fakeFileList);
-      expect(mockOnChange).toHaveBeenCalledWith(null, []);
+      expect(mockOnChange).toHaveBeenCalledWith("", []);
     });
   });
 });

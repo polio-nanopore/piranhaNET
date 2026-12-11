@@ -18,24 +18,24 @@ export class PiranhaElectronProvider extends BasePiranhaProvider {
   constructor() {
     super();
 
-    this._windowAPI.onInitialized(() => {
+    this._windowAPI?.onInitialized(() => {
       this._initialized = true;
     });
-    this._windowAPI.onChunk((chunk) => {
+    this._windowAPI?.onChunk((chunk) => {
       const textChunk = this._decoder.decode(chunk, { stream: true });
       const lines = textChunk.split("\n");
       this._log.push(...lines);
     });
-    this._windowAPI.onEnd(async () => {
+    this._windowAPI?.onEnd(async () => {
       this._log.push("Piranha run finished");
       await this.findOutputFolderFromLog();
       this._running = false;
     });
-    this._windowAPI.onError((messageKey, detail) => {
+    this._windowAPI?.onError((messageKey, detail) => {
       this._error = { messageKey, detail };
       this.addToLog(`${m[messageKey]()}: ${detail}`, true);
     });
-    this._windowAPI.onRunCancelled(() => {
+    this._windowAPI?.onRunCancelled(() => {
       this._cancelling = false;
       this._running = false;
       this._error = { messageKey: "runCancelled", detail: "" };

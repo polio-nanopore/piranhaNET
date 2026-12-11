@@ -29,7 +29,8 @@ export const mockPersistentSettingsStore = (
   vi.spyOn(persistentSettingsStore, "loadUserSettings").mockImplementation(
     () => mockedStore.userSettings,
   );
-  vi.spyOn(persistentSettingsStore, "saveUserSettings");
+  vi.spyOn(persistentSettingsStore, "saveUserSettingsElectron");
+  vi.spyOn(persistentSettingsStore, "saveUserSettingsWeb");
   vi.spyOn(persistentSettingsStore, "loadRunSettings").mockImplementation(
     () => mockedStore.runSettings,
   );
