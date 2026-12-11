@@ -4,7 +4,7 @@
   import articLogo from "../../assets/artic-logo.svg";
   import githubLogo from "../../assets/github-logo.svg";
   import { m } from "../../paraglide/messages";
-  import type {Versions, WebVersions, ElectronVersions} from "$lib/versions";
+  import type { Versions, WebVersions, ElectronVersions } from "$lib/versions";
   import I18nMessageWithLinks from "../I18nMessageWithLinks.svelte";
   import { isWeb } from "$lib/store.svelte";
   import getVersions from "$lib/versions";

@@ -1,5 +1,12 @@
-import type { AppMode, AppState, PiranhaRunParameters, PiranhaSettingsElectron, PiranhaSettingsWeb} from "../types";
+import type {
+  AppMode,
+  AppState,
+  PiranhaSettingsElectron,
+  PiranhaSettingsWeb,
+  WebFiles,
+} from "../types";
 import { PiranhaOrientation, PiranhaProtocol } from "../types";
+import type { PiranhaRunParametersCommon } from "../types";
 import { persistentSettingsStore } from "./persistentSettingsStore";
 
 export const routerHelper = $state({
@@ -37,7 +44,9 @@ export const defaultPiranhaOutputSettingsElectron = {
   dateStamp: false,
 };
 
-export const settings = $state<{} | PiranhaSettingsWeb | PiranhaSettingsElectron>({});
+export const settings = $state<
+  Partial<PiranhaSettingsWeb> | Partial<PiranhaSettingsElectron>
+>({});
 
 export const appState: AppState = $state({
   mode: null,
@@ -55,7 +64,7 @@ export const webFiles = $state<WebFiles>({
 
 // We retain the path parameters in web mode in the parameters objects for display and validation, but we also use
 // FileList value to pass to the API - this is handled in the component
-export const defaultRunParameters = (): PiranhaRunParameters => ({
+export const defaultRunParameters = (): PiranhaRunParametersCommon => ({
   runName: "",
   notes: "",
   samplesFilePath: "",
@@ -63,7 +72,7 @@ export const defaultRunParameters = (): PiranhaRunParameters => ({
   threads: 10,
 });
 
-export const runParameters: PiranhaRunParameters = $state(
+export const runParameters: PiranhaRunParametersCommon = $state(
   defaultRunParameters(),
 );
 
@@ -71,7 +80,7 @@ export const isWeb = (): boolean => appState.mode === "web";
 
 export const initialiseStore = (mode: AppMode, apiUrl?: string): void => {
   appState.mode = mode;
-  appState.apiUrl = apiUrl;
+  appState.apiUrl = apiUrl || null;
 
   const userSettings =
     persistentSettingsStore.loadUserSettings() ??

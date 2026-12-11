@@ -10,7 +10,8 @@
     PiranhaProtocol,
     PiranhaOrientation,
     type PiranhaSettingsElectron,
-    type PiranhaSettingsCommon, type RunSettings
+    type PiranhaSettingsCommon,
+    type RunSettings,
   } from "../../types";
   import { persistentSettingsStore } from "../../lib/persistentSettingsStore";
   import {
@@ -54,7 +55,7 @@
         PIRANHA_OUTPUT_SETTINGS_SECTION,
       ),
       sectionNameIfErrors(userSettingsFormSchema, USER_SETTINGS_SECTION),
-    ].filter((s) => !!s) as string[]
+    ].filter((s) => !!s) as string[],
   );
 
   // on sectionsWithError change - add any sections with error to openSections which are not currently open
@@ -166,7 +167,8 @@
                 onValueChange={onchange}
               >
                 <Select.Trigger class="w-full" id="orientation-field"
-                  >{(settings as PiranhaSettingsCommon).orientation}</Select.Trigger
+                  >{(settings as PiranhaSettingsCommon)
+                    .orientation}</Select.Trigger
                 >
                 <Select.Content>
                   {#each Object.values(PiranhaOrientation) as orientation (orientation)}
@@ -199,7 +201,9 @@
                 >
                   <Switch
                     id="overwrite-output-field"
-                    bind:checked={(settings as PiranhaSettingsElectron).overwriteOutput}
+                    bind:checked={
+                      (settings as PiranhaSettingsElectron).overwriteOutput
+                    }
                     onCheckedChange={onchange}
                   ></Switch>
                 </FormField>
@@ -212,7 +216,9 @@
               >
                 <Switch
                   id="output-intermediate-files-field"
-                  bind:checked={(settings as PiranhaSettingsCommon).outputIntermediateFiles}
+                  bind:checked={
+                    (settings as PiranhaSettingsCommon).outputIntermediateFiles
+                  }
                   onCheckedChange={onchange}
                 ></Switch>
               </FormField>
@@ -224,7 +230,9 @@
               >
                 <Switch
                   id="all-metadata-to-header-field"
-                  bind:checked={(settings as PiranhaSettingsCommon).allMetadataToHeader}
+                  bind:checked={
+                    (settings as PiranhaSettingsCommon).allMetadataToHeader
+                  }
                   onCheckedChange={onchange}
                 ></Switch>
               </FormField>
@@ -237,7 +245,9 @@
                 >
                   <Switch
                     id="date-stamp-field"
-                    bind:checked={(settings as PiranhaSettingsElectron).dateStamp}
+                    bind:checked={
+                      (settings as PiranhaSettingsElectron).dateStamp
+                    }
                     onCheckedChange={onchange}
                   ></Switch>
                 </FormField>

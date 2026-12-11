@@ -42,8 +42,14 @@ export interface PiranhaElectronWindowAPI {
   cancelRun: (abortId: string) => void;
   showFileDialog: (options: FileDialogOptions) => Promise<string | null>;
   readTextFile: (path: string) => Promise<string>;
-  openRunReport: (outputFolderBasePath: string, runOutputFolderName: string) => Promise<void>;
-  openRunOutputFolder: (outputFolderBasePath: string, runOutputFolderName: string) => Promise<void>;
+  openRunReport: (
+    outputFolderBasePath: string,
+    runOutputFolderName: string,
+  ) => Promise<void>;
+  openRunOutputFolder: (
+    outputFolderBasePath: string,
+    runOutputFolderName: string,
+  ) => Promise<void>;
   onInitialized: (callback: () => void) => void;
   onChunk: (callback: (chunk: ArrayBuffer) => void) => void;
   onEnd: (callback: () => Promise<void>) => void;

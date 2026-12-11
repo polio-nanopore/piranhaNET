@@ -4,9 +4,13 @@ import { persistentSettingsStore } from "$lib/persistentSettingsStore";
 describe("persistentSettingsStore", () => {
   const mockSetItem = vi.spyOn(Storage.prototype, "setItem");
 
-  const testUserSettings = {
+  const testUserSettingsWeb = {
     userName: "Test User",
     institute: "Test Inst",
+  };
+
+  const testUserSettingsElectron = {
+    ...testUserSettingsWeb,
     outputFolderPath: "/testOut",
   };
 
@@ -16,23 +20,34 @@ describe("persistentSettingsStore", () => {
     negativeControl: "neg",
   };
 
-  test("can save userSettings", () => {
-    persistentSettingsStore.saveUserSettings({
-      ...testUserSettings,
+  test("can save userSettings for web", () => {
+    persistentSettingsStore.saveUserSettingsWeb({
+      ...testUserSettingsWeb,
       someOtherKey: "some value",
     });
     expect(mockSetItem).toHaveBeenCalledWith(
       "userSettings",
-      JSON.stringify(testUserSettings),
+      JSON.stringify(testUserSettingsWeb),
+    );
+  });
+
+  test("can save userSettings for electron", () => {
+    persistentSettingsStore.saveUserSettingsElectron({
+      ...testUserSettingsElectron,
+      someOtherKey: "some value",
+    });
+    expect(mockSetItem).toHaveBeenCalledWith(
+      "userSettings",
+      JSON.stringify(testUserSettingsElectron),
     );
   });
 
   test("can load userSettings", () => {
     const mockGetItem = vi
       .spyOn(Storage.prototype, "getItem")
-      .mockImplementation(() => JSON.stringify(testUserSettings));
+      .mockImplementation(() => JSON.stringify(testUserSettingsElectron));
     const result = persistentSettingsStore.loadUserSettings();
-    expect(result).toStrictEqual(testUserSettings);
+    expect(result).toStrictEqual(testUserSettingsElectron);
     expect(mockGetItem).toHaveBeenCalledWith("userSettings");
   });
 

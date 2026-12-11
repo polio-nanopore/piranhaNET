@@ -8,7 +8,7 @@
   import { piranhaProvider } from "$lib/piranhaProvider/piranhaProvider.svelte";
   import { runParameters, settings, isWeb } from "$lib/store.svelte";
   import { PiranhaWebProvider } from "../../lib/piranhaProvider/piranhaWebProvider.svelte.js";
-  import type {PiranhaSettingsElectron} from "../../types";
+  import type { PiranhaSettingsElectron } from "../../types";
 
   let logEl;
   const ansi = new ansi_up.AnsiUp();

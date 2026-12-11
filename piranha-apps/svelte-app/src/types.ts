@@ -6,7 +6,7 @@ import type {
 export type AppMode = "web" | "electron";
 
 export interface AppState {
-  mode: AppMode;
+  mode: AppMode | null;
   apiUrl: string | null;
   doneInitialSubmit: boolean;
   doneInitialValidate: boolean;
@@ -21,9 +21,6 @@ export interface PiranhaRunParametersCommon {
   runName: string;
   notes: string;
   threads: number;
-}
-
-export interface PiranhaRunParametersElectron extends PiranhaRunParametersCommon {
   samplesFilePath: string;
   minKnowFolderPath: string;
 }
@@ -32,6 +29,8 @@ export interface PiranhaRunParametersWeb extends PiranhaRunParametersCommon {
   samplesFile: File;
   minKnowFolder: FileList;
 }
+
+export interface PiranhaRunParametersElectron extends PiranhaRunParametersCommon {}
 
 export enum PiranhaProtocol {
   Stool = "stool",

@@ -1,5 +1,5 @@
-import { BasePiranhaProvider} from "./basePiranhaProvider.svelte.js";
-import type {PiranhaError} from "./basePiranhaProvider.svelte.js";
+import { BasePiranhaProvider } from "./basePiranhaProvider.svelte.js";
+import type { PiranhaError } from "./basePiranhaProvider.svelte.js";
 import { SvelteURLSearchParams } from "svelte/reactivity";
 import type { PiranhaRunOptionsWeb } from "../../shared/types";
 import zipFiles from "../zipFiles";
@@ -56,7 +56,7 @@ export class PiranhaWebProvider extends BasePiranhaProvider {
       const lang = options.lang === "fr" ? "French" : "English";
       const params = Object.entries({
         ...options,
-        lang
+        lang,
       }).map(([k, v]) => [k, v.toString()]);
 
       const queryParams = new SvelteURLSearchParams(params).toString();

@@ -1,8 +1,7 @@
 import JSZip from "jszip";
-import type { OutputByType } from "jszip";
 
 // Helper method to zip file list returned from a webkitdirectory dialog into a zip blob to send to Piranha web API
-export default async (fileList: FileList): Promise<OutputByType["blob"]> => {
+export default async (fileList: FileList): Promise<Blob> => {
   const zip = new JSZip();
   const files = Array.from(fileList);
   files.forEach((file) => {

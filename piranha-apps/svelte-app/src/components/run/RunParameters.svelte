@@ -14,7 +14,11 @@
   } from "$lib/store.svelte";
   import {
     createPiranhaRunOptionsWeb,
-    createPiranhaRunOptionsElectron, type PiranhaSettingsElectron, type PiranhaSettingsWeb, type PiranhaSettingsCommon,
+    createPiranhaRunOptionsElectron,
+    type PiranhaSettingsElectron,
+    type PiranhaSettingsWeb,
+    type PiranhaSettingsCommon,
+    type PiranhaRunParametersWeb,
   } from "../../types";
   import { piranhaProvider } from "$lib/piranhaProvider/piranhaProvider.svelte";
   import FileSelect from "../forms/FileSelect.svelte";
@@ -102,8 +106,8 @@
     if (valid) {
       if (isWeb()) {
         const runOptions = createPiranhaRunOptionsWeb(
-          runParameters,
-          (settings as PiranhaSettingsWeb),
+          runParameters as PiranhaRunParametersWeb,
+          settings as PiranhaSettingsWeb,
           i18n.lang,
         );
         // Do not await, so we get updates as they happen
@@ -115,7 +119,7 @@
       } else {
         const runOptions = createPiranhaRunOptionsElectron(
           runParameters,
-          (settings as PiranhaSettingsElectron),
+          settings as PiranhaSettingsElectron,
           i18n.lang,
         );
         await (piranhaProvider as PiranhaElectronProvider).runPiranha(
@@ -158,7 +162,7 @@
     >
       <FileSelect
         id="samples-file-field"
-        mode={appState.mode}
+        mode={appState.mode!}
         title={m.parameterSamplesFile()}
         selectFolder={false}
         filters={[{ name: "csv", extensions: ["csv"] }]}
@@ -175,7 +179,7 @@
     >
       <FileSelect
         id="minknow-folder-field"
-        mode={appState.mode}
+        mode={appState.mode!}
         title={m.parameterMinKnowFolder()}
         selectFolder={true}
         onchange={onChange}

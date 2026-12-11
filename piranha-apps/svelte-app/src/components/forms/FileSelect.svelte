@@ -2,7 +2,10 @@
   import { Button } from "$lib/shadcn/ui/button";
   import { m } from "../../paraglide/messages";
   import type { AppMode } from "../../types";
-  import type {FileDialogFilters, PiranhaElectronWindowAPI} from "../../shared/types";
+  import type {
+    FileDialogFilters,
+    PiranhaElectronWindowAPI,
+  } from "../../shared/types";
 
   let {
     mode,
@@ -27,7 +30,9 @@
   let fileInput;
 
   const showElectronDialog = async (): Promise<void> => {
-    const selected = await (window.api as PiranhaElectronWindowAPI).showFileDialog({
+    const selected = await (
+      window.api as PiranhaElectronWindowAPI
+    ).showFileDialog({
       title,
       selectFolder,
       filters,
@@ -67,7 +72,7 @@
   };
 
   const acceptExtensions = $derived(
-    filters?.flatMap((f) => f.extensions.map((e) => `.${e}`)) || []
+    filters?.flatMap((f) => f.extensions.map((e) => `.${e}`)) || [],
   );
 
   let placeholder = $derived(
