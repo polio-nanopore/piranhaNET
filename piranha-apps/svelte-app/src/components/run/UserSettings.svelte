@@ -5,11 +5,22 @@
   import { Input } from "$lib/shadcn/ui/input";
   import { appState, settings, isWeb } from "$lib/store.svelte";
   import { persistentSettingsStore } from "$lib/persistentSettingsStore";
+  import type {
+    UserSettingsCommon,
+    UserSettingsWeb,
+    UserSettingsElectron,
+  } from "../../types";
 
   const { errors, onchange } = $props();
 
   const handleChange = (): void => {
-    persistentSettingsStore.saveUserSettings(settings);
+    if (isWeb()) {
+      persistentSettingsStore.saveUserSettingsWeb(settings as UserSettingsWeb);
+    } else {
+      persistentSettingsStore.saveUserSettingsElectron(
+        settings as UserSettingsElectron,
+      );
+    }
     onchange();
   };
 </script>
@@ -22,7 +33,7 @@
 >
   <Input
     id="user-name-field"
-    bind:value={settings.userName}
+    bind:value={(settings as UserSettingsCommon).userName}
     oninput={handleChange}
   ></Input>
 </FormField>
@@ -34,7 +45,7 @@
 >
   <Input
     id="institute-field"
-    bind:value={settings.institute}
+    bind:value={(settings as UserSettingsCommon).institute}
     oninput={handleChange}
   ></Input>
 </FormField>
@@ -47,11 +58,11 @@
   >
     <FileSelect
       id="output-folder-field"
-      mode={appState.mode}
+      mode={appState.mode!}
       title={m.settingOutputFolder()}
       selectFolder={true}
       onchange={handleChange}
-      bind:value={settings.outputFolderPath}
+      bind:value={(settings as UserSettingsElectron).outputFolderPath}
     ></FileSelect>
   </FormField>
 {/if}

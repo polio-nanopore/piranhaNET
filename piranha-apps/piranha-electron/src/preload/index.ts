@@ -1,16 +1,16 @@
 import { contextBridge, ipcRenderer } from "electron";
 import {
   FileDialogOptions,
+  PiranhaElectronWindowAPI,
   PiranhaRunOptionsElectron,
 } from "../../../svelte-app/src/shared/types";
 
 // Custom APIs for renderer
-const api = {
+const api: PiranhaElectronWindowAPI = {
   runPiranha: (options: PiranhaRunOptionsElectron) => {
     return ipcRenderer.invoke("run-piranha", options);
   },
   cancelRun: (abortId: string) => ipcRenderer.send("cancel-run", abortId),
-  versions: process.versions,
   showFileDialog: (options: FileDialogOptions) =>
     ipcRenderer.invoke("show-file-dialog", options),
   readTextFile: (path: string) => {

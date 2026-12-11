@@ -2,9 +2,11 @@
   "extends": "@electron-toolkit/tsconfig/tsconfig.node.json",
   "include": ["electron.vite.config.*",
     "piranha-electron/src/main/**/*",
-    "piranha-electron/src/preload/**/*"
+    "piranha-electron/src/preload/**/*",
+    "svelte-app/src/shared/**/*"
   ],
   "compilerOptions": {
+    "strict": true,
     "composite": true,
     "types": ["electron-vite/node"]
   }

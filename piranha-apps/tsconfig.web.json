@@ -11,15 +11,11 @@
   "compilerOptions": {
     "verbatimModuleSyntax": true,
     "useDefineForClassFields": true,
-    "strict": false,
-    "allowJs": true,
-    "checkJs": true,
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "compilerOptions": {
-      "paths": {
-        "$lib": ["./svelte-app/src/lib"],
-        "$lib/*": ["./svelte-app/src/lib/*"]
-      }
+    "paths": {
+      "$lib": ["./svelte-app/src/lib"],
+      "$lib/*": ["./svelte-app/src/lib/*"]
     }
+
   }
 }
