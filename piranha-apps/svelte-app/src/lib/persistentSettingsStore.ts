@@ -39,9 +39,13 @@ export class PersistentSettingsStore {
   saveRunSettings(settings: RunSettings): void {
     // Don't save any extraneous values
     const { protocol, positiveControl, negativeControl } = settings;
+    const toSave = { protocol, positiveControl, negativeControl };
+    if (settings.phyloDataFolderPath) {
+      toSave.phyloDataFolderPath = settings.phyloDataFolderPath;
+    }
     localStorage.setItem(
       RUN_SETTINGS_KEY,
-      JSON.stringify({ protocol, positiveControl, negativeControl }),
+      JSON.stringify(toSave),
     );
   }
 }

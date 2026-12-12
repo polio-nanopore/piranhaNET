@@ -49,7 +49,7 @@ test("can see welcome screen and run form, fill in parameters form and run Piran
   await prepareFileInputs(page);
   await shared.fillRunParameters(page);
   await shared.expectHelpTextOnHover(page);
-  await shared.fillRunSettings(page);
+  await shared.fillRunSettings(page, true);
 
   // Open and edit Piranha Output settings
   const settings = await shared.getSettings(page);

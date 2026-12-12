@@ -4,7 +4,7 @@
   import { Input } from "$lib/shadcn/ui/input";
   import { Switch } from "$lib/shadcn/ui/switch";
   import { m } from "../../paraglide/messages";
-  import { settings, isWeb } from "$lib/store.svelte";
+  import { settings, isWeb, appState } from "$lib/store.svelte";
   import FormField from "../forms/FormField.svelte";
   import {
     PiranhaProtocol,
@@ -15,13 +15,13 @@
   } from "../../types";
   import { persistentSettingsStore } from "../../lib/persistentSettingsStore";
   import {
-    runSettingsFormSchema,
     piranhaOutputSettingsFormSchemaWeb,
     piranhaOutputSettingsFormSchemaElectron,
     userSettingsFormSchemaWeb,
-    userSettingsFormSchemaElectron,
+    userSettingsFormSchemaElectron, runSettingsFormSchemaWeb, runSettingsFormSchemaElectron,
   } from "./RunFormSchema";
   import UserSettings from "./UserSettings.svelte";
+  import FileSelect from "../forms/FileSelect.svelte";
 
   const RUN_SETTINGS_SECTION = "runSettings";
   const PIRANHA_OUTPUT_SETTINGS_SECTION = "piranhaOutputSettings";
@@ -46,10 +46,13 @@
   const userSettingsFormSchema = isWeb()
     ? userSettingsFormSchemaWeb()
     : userSettingsFormSchemaElectron();
+  const runSettingsFormSchema = isWeb()
+    ? runSettingsFormSchemaWeb()
+    : runSettingsFormSchemaElectron()
 
   const sectionsWithError: string[] = $derived(
     [
-      sectionNameIfErrors(runSettingsFormSchema(), RUN_SETTINGS_SECTION),
+      sectionNameIfErrors(runSettingsFormSchema, RUN_SETTINGS_SECTION),
       sectionNameIfErrors(
         piranhaOutputSettingsFormSchema,
         PIRANHA_OUTPUT_SETTINGS_SECTION,
@@ -141,6 +144,24 @@
                 oninput={handleRunSettingsChange}
               ></Input>
             </FormField>
+            {#if !isWeb()}
+              <FormField
+                label={m.settingPhyloDataFolderPath()}
+                help={m.helpSettingPhyloDataFolderPath()}
+                error={errors.phyloDataFolderPath}
+                labelFor="phylo-data-folder-path-field"
+              >
+                <FileSelect
+                  id="phylo-data-folder-path-field"
+                  mode={appState.mode}
+                  title={m.settingPhyloDataFolderPath()}
+                  selectFolder={true}
+                  allowClear={true}
+                  onchange={handleRunSettingsChange}
+                  bind:value={settings.phyloDataFolderPath}
+                ></FileSelect>
+              </FormField>
+            {/if}
           </Accordion.Content>
         </Accordion.Item>
 
