@@ -25,8 +25,12 @@ const initialiseFileDialogHandler = async (): Promise<void> => {
       if (options.title === "MinKnow folder") {
         return join(testDataDir, "minknow");
       }
-      if (options.title === "Output folder") {
+      if (options.title === "Output folder")
         return join(sourceDir, "test-results");
+      }
+
+      if (options.title === "Phylogenetic data folder") {
+        return join(testDataDir, "supp_data");
       }
       throw new Error("unknown title");
     });
@@ -68,7 +72,7 @@ test("can see welcome screen and run form, fill in parameters form and run Piran
 
   await shared.expectHelpTextOnHover(win);
 
-  await shared.fillRunSettings(win);
+  await shared.fillRunSettings(win, false);
 
   // Open and edit Piranha Output settings
   const settings = await shared.getSettings(win);

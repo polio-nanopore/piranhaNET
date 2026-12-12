@@ -59,6 +59,8 @@ const getPositiveControl = async (page: Page): Promise<Locator> =>
   await page.getByLabel(/Positive control/);
 const getNegativeControl = async (page: Page): Promise<Locator> =>
   await page.getByLabel(/Negative control/);
+const getPhyloDataFolderButton = async (page: Page): Promise<Locator> =>
+  await page.getByLabel(/Phylogenetic data folder/);
 
 export const getContinueButton = async (page: Page): Promise<Locator> =>
   await page.getByRole("button", { name: /Continue/ });
@@ -140,11 +142,17 @@ export const expectHelpTextOnHover = async (page: Page): Promise<void> => {
   ).toHaveText(/Run name to appear in report/);
 };
 
-export const fillRunSettings = async (page: Page): Promise<void> => {
+export const fillRunSettings = async (page: Page, isWeb: boolean): Promise<void> => {
   const posControl = await getPositiveControl(page);
   await posControl.fill("pos");
   const negControl = await getNegativeControl(page);
   await negControl.fill("neg");
+  const phyloDataFolderButton = await getPhyloDataFolderButton(page);
+  if (!isWeb) {
+    await phyloDataFolderButton.click();
+  } else {
+    expect(phyloDataFolderButton).toHaveCount(0);
+  }
 };
 
 export const fillUserSettings = async (page: Page): Promise<void> => {
@@ -178,8 +186,10 @@ export const expectSuccessfulRunLog = async (
   await expect(log).toHaveText(/Setting positive_control: pos/);
   await expect(log).toHaveText(/Setting negative_control: neg/);
   if (!isWeb) {
-    // This setting is not available in web mode
+    // These settings are not available in web mode
     await expect(log).toHaveText(/Setting overwrite: True/);
+    await expect(log).toHaveText(/Setting run_phylo: True/);
+    await expect(log).toHaveText(/Setting supplementary_datadir: \/data\/run_data\/supplementary_data_dir/);
   }
   await expect(log).toHaveText(/Setting all_metadata_to_header: True/);
 
