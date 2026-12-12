@@ -1,5 +1,8 @@
 import { BasePiranhaProvider } from "./basePiranhaProvider.svelte.js";
-import type { PiranhaRunOptionsElectron } from "../../shared/types";
+import type {
+  PiranhaElectronWindowAPI,
+  PiranhaRunOptionsElectron,
+} from "../../shared/types";
 import { m } from "../../paraglide/messages";
 
 export class PiranhaElectronProvider extends BasePiranhaProvider {
@@ -10,34 +13,34 @@ export class PiranhaElectronProvider extends BasePiranhaProvider {
   private _runOutputSubfolderName = $state("");
   private _cancelling = $state(false);
   private _abortId = "";
+  private readonly _windowAPI = window.api as PiranhaElectronWindowAPI;
 
   constructor() {
-    window.api?.onInitialized(() => {
+    super();
+
+    this._windowAPI?.onInitialized(() => {
       this._initialized = true;
     });
-
-    window.api?.onChunk((chunk) => {
+    this._windowAPI?.onChunk((chunk) => {
       const textChunk = this._decoder.decode(chunk, { stream: true });
       const lines = textChunk.split("\n");
       this._log.push(...lines);
     });
-    window.api?.onEnd(async () => {
+    this._windowAPI?.onEnd(async () => {
       this._log.push("Piranha run finished");
       await this.findOutputFolderFromLog();
       this._running = false;
     });
-    window.api?.onError((messageKey, detail) => {
+    this._windowAPI?.onError((messageKey, detail) => {
       this._error = { messageKey, detail };
       this.addToLog(`${m[messageKey]()}: ${detail}`, true);
     });
-    window.api?.onRunCancelled(() => {
+    this._windowAPI?.onRunCancelled(() => {
       this._cancelling = false;
       this._running = false;
       this._error = { messageKey: "runCancelled", detail: "" };
       this.addToLog(m.runCancelled(), true);
     });
-
-    super();
   }
 
   get initialized(): boolean {
@@ -69,7 +72,7 @@ export class PiranhaElectronProvider extends BasePiranhaProvider {
     }
     this._log = [];
     this._options = options;
-    this._abortId = await window.api.runPiranha(options);
+    this._abortId = await this._windowAPI.runPiranha(options);
     this._running = true;
   }
 
@@ -83,24 +86,31 @@ export class PiranhaElectronProvider extends BasePiranhaProvider {
 
   cancelRun(): void {
     this._cancelling = true;
-    window.api.cancelRun(this._abortId);
+    this._windowAPI.cancelRun(this._abortId);
   }
 
   async openRunReport(): Promise<void> {
-    await window.api.openRunReport(
+    if (!this._options) {
+      // This shouldn't happen
+      throw Error("Options not set in provider");
+    }
+    await this._windowAPI.openRunReport(
       this._options.outputFolderPath,
       this._runOutputSubfolderName,
     );
   }
 
   async openRunOutputFolder(): Promise<void> {
-    await window.api.openRunOutputFolder(
+    if (!this._options) {
+      throw Error("Options not set in provider");
+    }
+    await this._windowAPI.openRunOutputFolder(
       this._options.outputFolderPath,
       this._runOutputSubfolderName,
     );
   }
 
   async readTextFile(path: string): Promise<string> {
-    return await window.api.readTextFile(path);
+    return await this._windowAPI.readTextFile(path);
   }
 }

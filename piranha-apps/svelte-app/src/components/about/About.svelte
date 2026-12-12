@@ -4,7 +4,7 @@
   import articLogo from "../../assets/artic-logo.svg";
   import githubLogo from "../../assets/github-logo.svg";
   import { m } from "../../paraglide/messages";
-  import type { Versions } from "$lib/versions";
+  import type { Versions, WebVersions, ElectronVersions } from "$lib/versions";
   import I18nMessageWithLinks from "../I18nMessageWithLinks.svelte";
   import { isWeb } from "$lib/store.svelte";
   import getVersions from "$lib/versions";
@@ -44,6 +44,7 @@
         "Emma Russell",
         "Anmol Thapar",
         "David Mears",
+        "Mudar Tayy",
         "Wes Hinsley",
         "Mantra Kusumgar",
       ],
@@ -97,10 +98,10 @@
     <div data-testid="versions" class="text-xl">
       <p>Piranha v{versions?.piranha}</p>
       {#if isWeb()}
-        <p>PiranhaNET API v{versions?.piranhaNetApi}</p>
-        <p>PiranhaNET Web v{versions?.piranhaNetWeb}</p>
+        <p>PiranhaNET API v{(versions as WebVersions)?.piranhaNetApi}</p>
+        <p>PiranhaNET Web v{(versions as WebVersions)?.piranhaNetWeb}</p>
       {:else}
-        <p>PiranhaNET Electron v{versions?.piranhaNet}</p>
+        <p>PiranhaNET Electron v{(versions as ElectronVersions)?.piranhaNet}</p>
       {/if}
     </div>
     <p>{m.aboutDescription()}</p>

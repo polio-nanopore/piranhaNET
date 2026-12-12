@@ -2,6 +2,7 @@ import { expect, Locator, Page } from "@playwright/test";
 import pkg from "../../../package.json" with { type: "json" };
 
 export const piranhaNETVersion = (): string => pkg.version;
+export const piranhaVersion = (): string => pkg.piranhaVersion;
 export const semanticVersionRegex = /[0-9]+\.[0-9]+\.[0-9]+(-[a-z]+)?$/;
 
 export const clearLocalStorage = async (page: Page): Promise<void> => {
@@ -19,7 +20,9 @@ export const expectAboutTitle = async (page: Page): Promise<void> =>
   await expect(await page.getByText("About PiranhaNET")).toBeVisible();
 
 export const expectPiranhaVersion = async (page: Page): Promise<void> =>
-  await expect(await page.getByText("Piranha v1.6.3")).toBeVisible();
+  await expect(
+    await page.getByText(`Piranha v${piranhaVersion()}`),
+  ).toBeVisible();
 
 // Run Parameters
 const getNameInput = async (page: Page): Promise<Locator> =>
@@ -181,7 +184,7 @@ export const expectSuccessfulRunLog = async (
   await expect(log).toHaveText(/Setting all_metadata_to_header: True/);
 
   // Eventually see run completed successfully
-  await expect(page.getByTestId("run-progress-check")).toBeVisible({
+  await expect(await page.getByTestId("run-progress-check")).toBeVisible({
     timeout: 600_000,
   });
   if (isWeb) {

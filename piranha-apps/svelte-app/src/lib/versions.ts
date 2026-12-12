@@ -16,7 +16,7 @@ export interface WebVersions {
 
 export type Versions = ElectronVersions | WebVersions;
 
-export default async (): Versions => {
+export default async (): Promise<Versions> => {
   const npmVersion = pkg.version;
   // In the Electron mode, the version of piranha we use is specified by the
   // piranhaVersion in package.json, whereas in web mode, we get it from piranha

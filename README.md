@@ -72,6 +72,10 @@ Run the web front end with: `./scripts/run-web`.
 
 Stop the API with: `./scripts/stop-api`.
 
+## Piranha version
+
+PiranhaNET is pinned to a Piranha version. For the Electron app, this is defined in the `piranhaVersion` property in [package.json](/piranha-apps/package.json), which is used to specify the Piranha docker image which will be used by the Electron main thread. For the web app, the Piranha version is defined by the base Piranha docker image for the api's [Dockerfile](/piranha-api/Dockerfile). The expected Piranha version for both apps is tested by e2e tests, against the package.json value, so we should be flagged by test failures if these get out of sync.
+
 ## Release process
 To make a release:
 1. Increment the version in `./piranha-apps/package.json`

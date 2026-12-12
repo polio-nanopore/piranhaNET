@@ -1,5 +1,12 @@
-import type { AppMode, AppState, PiranhaRunParameters } from "../types";
+import type {
+  AppMode,
+  AppState,
+  PiranhaSettingsElectron,
+  PiranhaSettingsWeb,
+  WebFiles,
+} from "../types";
 import { PiranhaOrientation, PiranhaProtocol } from "../types";
+import type { PiranhaRunParametersCommon } from "../types";
 import { persistentSettingsStore } from "./persistentSettingsStore";
 
 export const routerHelper = $state({
@@ -42,7 +49,9 @@ export const defaultPiranhaOutputSettingsElectron = {
   dateStamp: false,
 };
 
-export const settings = $state({});
+export const settings = $state<
+  Partial<PiranhaSettingsWeb> | Partial<PiranhaSettingsElectron>
+>({});
 
 export const appState: AppState = $state({
   mode: null,
@@ -53,14 +62,14 @@ export const appState: AppState = $state({
 
 // When in webmode, we keep references to the uploaded files themselves separately from the name strings displayed
 // and used for validation. These are bound to the file selects.
-export const webFiles = $state({
+export const webFiles = $state<WebFiles>({
   samplesFileList: null,
   minknowFileList: null,
 });
 
 // We retain the path parameters in web mode in the parameters objects for display and validation, but we also use
 // FileList value to pass to the API - this is handled in the component
-export const defaultRunParameters = (): PiranhaRunParameters => ({
+export const defaultRunParameters = (): PiranhaRunParametersCommon => ({
   runName: "",
   notes: "",
   samplesFilePath: "",
@@ -68,7 +77,7 @@ export const defaultRunParameters = (): PiranhaRunParameters => ({
   threads: 10,
 });
 
-export const runParameters: PiranhaRunParameters = $state(
+export const runParameters: PiranhaRunParametersCommon = $state(
   defaultRunParameters(),
 );
 
@@ -76,7 +85,7 @@ export const isWeb = (): boolean => appState.mode === "web";
 
 export const initialiseStore = (mode: AppMode, apiUrl?: string): void => {
   appState.mode = mode;
-  appState.apiUrl = apiUrl;
+  appState.apiUrl = apiUrl || null;
 
   const userSettings =
     persistentSettingsStore.loadUserSettings() ??

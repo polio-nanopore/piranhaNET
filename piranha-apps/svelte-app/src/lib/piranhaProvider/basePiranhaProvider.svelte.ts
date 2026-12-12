@@ -1,5 +1,3 @@
-import type { PiranhaVersions } from "../../shared/types";
-
 export interface PiranhaError {
   messageKey: string;
   detail: string;
@@ -15,7 +13,7 @@ export abstract class BasePiranhaProvider {
     return this._running;
   }
 
-  get error(): PiranhaError {
+  get error(): PiranhaError | null {
     return this._error;
   }
 
@@ -37,6 +35,5 @@ export abstract class BasePiranhaProvider {
     this._error = null;
   }
 
-  abstract async piranhaVersions(): Promise<PiranhaVersions>;
   abstract get runSucceeded(): boolean;
 }

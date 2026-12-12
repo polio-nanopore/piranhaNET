@@ -43,6 +43,8 @@ jobs:
         run: npm ci
       - name: Build
         run: npm run build-electron
+      - name: Type check
+        run: npm run check
       - name: Unit and integration test
         run: npm run coverage
       # TODO: add this when codecov token is available

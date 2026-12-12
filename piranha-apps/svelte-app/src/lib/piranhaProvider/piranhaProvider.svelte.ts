@@ -6,6 +6,6 @@ export let piranhaProvider;
 
 export const initialisePiranhaProvider = (): void => {
   piranhaProvider = isWeb()
-    ? new PiranhaWebProvider(appState.apiUrl)
+    ? new PiranhaWebProvider(appState.apiUrl!)
     : new PiranhaElectronProvider();
 };
