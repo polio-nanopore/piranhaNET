@@ -29,4 +29,12 @@ if (typeof window !== "undefined") {
   window.HTMLElement.prototype.scrollIntoView = vi.fn();
 }
 
+class ResizeObserverMock {
+  observe = vi.fn()
+  unobserve = vi.fn()
+  disconnect = vi.fn()
+}
+
+globalThis.ResizeObserver = ResizeObserverMock as typeof ResizeObserver
+
 // add more mocks here if you need them

@@ -14,10 +14,15 @@ describe("persistentSettingsStore", () => {
     outputFolderPath: "/testOut",
   };
 
-  const testRunSettings = {
+  const testRunSettingsWeb = {
     protocol: "isolate",
     positiveControl: "pos",
     negativeControl: "neg",
+  };
+
+  const testRunSettingsElectron = {
+    ...testUserSettingsWeb,
+    phyloDataFolderPath: "./testSuppData"
   };
 
   test("can save userSettings for web", () => {
@@ -57,14 +62,25 @@ describe("persistentSettingsStore", () => {
     expect(result).toBeNull();
   });
 
-  test("can save runSettings", () => {
+  test("can save runSettings for web", () => {
     persistentSettingsStore.saveRunSettings({
-      ...testRunSettings,
+      ...testRunSettingsWeb,
       someOtherKey: "some value",
     });
     expect(mockSetItem).toHaveBeenCalledWith(
       "runSettings",
-      JSON.stringify(testRunSettings),
+      JSON.stringify(testRunSettingsWeb),
+    );
+  });
+
+  test("can save runSettings for electron", () => {
+    persistentSettingsStore.saveRunSettings({
+      ...testRunSettingsElectron,
+      someOtherKey: "some value",
+    });
+    expect(mockSetItem).toHaveBeenCalledWith(
+      "runSettings",
+      JSON.stringify(testRunSettingsElectron),
     );
   });
 

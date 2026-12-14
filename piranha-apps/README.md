@@ -42,15 +42,20 @@ Stop and remove the docker container with `./scripts/stop-docker-dev`
 #### Test data
 
 There is some useful test data to help with manual local testing in the `test-data` folder (under project root). This
-contains two folders with data files which can be used to run Piranha:
+contains two folders with data files which can be used to run Piranha, and one folder containing supplementary data for running Piranha's phylogenetic module.
+
+The main data folders are:
 
 - multiple_samples: This contains data for seven samples which can be used to replicate a typical size of Piranha run. However.
   this data is in an older format and missing some metadata, so Piranha will log some warnings.
 - new_format: This contains data for a single sample in the new format with all expected metadata.
 
+
 Each folder contains a "samples.csv" file. Select this file as the "Samples file" parameter.
 Each folder also contains a single subfolder called "minknow". Select this subfolder as the "MinKnow folder" parameter.
 Select samples file and MinKnow folder from the same test_data folder on each run.
+
+The supp_data folder can be specified as the "Phylogenetic data folder" setting (in "Run settings"). When a folder is selected, Piranha will include its [phylogenetic module](https://github.com/polio-nanopore/piranha#optional-phylogenetics-module-new-feature) in the run, which uses this supplementary data to build information about sample phylogeny.
 
 The other settings and parameters can typically take any text (e.g. for run Name and Notes), or can be selected from
 drop down lists or checkboxes. See the inline help for descriptions of what each setting means.
