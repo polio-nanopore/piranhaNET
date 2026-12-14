@@ -30,7 +30,7 @@
   import { i18n } from "$lib/i18n.svelte";
   import { PiranhaWebProvider } from "$lib/piranhaProvider/piranhaWebProvider.svelte";
   import { PiranhaElectronProvider } from "$lib/piranhaProvider/piranhaElectronProvider.svelte";
-  import { validateSamplesFile } from "../../lib/validation";
+  import { validateSamplesFile } from "$lib/validation";
 
   let errors = $state<Record<string, string[] | undefined>>({});
 

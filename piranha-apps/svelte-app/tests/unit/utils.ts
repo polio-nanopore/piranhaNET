@@ -1,6 +1,6 @@
 import { createRawSnippet, mount, unmount } from "svelte";
 import { expect, vi } from "vitest";
-import { i18n } from "$lib//i18n.svelte";
+import { i18n } from "$lib/i18n.svelte";
 import {
   render,
   screen,
@@ -9,12 +9,12 @@ import {
 } from "@testing-library/svelte";
 import I18nTestContext from "./components/I18nTestContext.svelte";
 import { persistentSettingsStore } from "../../src/lib/persistentSettingsStore";
-import { settings } from "../../src/lib/store.svelte";
-import { RunSettings, UserSettings } from "../../src/types";
+import { settings } from "$lib/store.svelte";
+import { RunSettings, UserSettingsElectron } from "../../src/types";
 
 export interface PersistentSettingsStoreMock {
   runSettings: RunSettings | null;
-  userSettings: UserSettings | null;
+  userSettings: UserSettingsElectron | null;
 }
 
 const defaultPersistentSettingsStoreMock: PersistentSettingsStoreMock = {
@@ -113,7 +113,7 @@ export const expectNoErrorFor = (fieldName: string): void => {
  */
 export const mockChangeEventOnHTMLInputClick = (
   input: HTMLInputElement,
-  files: FileList,
+  files: File[],
 ): void => {
   // handle click event on input to mock user selecting the given file list, and raising the associated change event
   input.addEventListener("click", () => {

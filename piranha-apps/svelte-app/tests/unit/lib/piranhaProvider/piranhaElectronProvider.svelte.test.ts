@@ -1,22 +1,24 @@
 import { describe, expect, test, vi, beforeEach } from "vitest";
-import { i18n } from "../../../../src/lib/i18n.svelte.js";
-import { PiranhaElectronProvider } from "../../../../src/lib/piranhaProvider/piranhaElectronProvider.svelte.js";
+import { i18n } from "$lib/i18n.svelte.js";
+import { PiranhaElectronProvider } from "../../../../src/lib/piranhaProvider/piranhaElectronProvider.svelte";
+
+const windowAPI = {
+  onInitialized: vi.fn(),
+  onChunk: vi.fn(),
+  onEnd: vi.fn(),
+  onError: vi.fn(),
+  onRunCancelled: vi.fn(),
+  runPiranha: vi.fn().mockImplementation(async () => "123"),
+  cancelRun: vi.fn(),
+  openRunReport: vi.fn(),
+  openRunOutputFolder: vi.fn(),
+};
 
 describe("piranhaElectronProvider", () => {
   let sut;
   beforeEach(() => {
     i18n.lang = "en";
-    window.api = {
-      onInitialized: vi.fn(),
-      onChunk: vi.fn(),
-      onEnd: vi.fn(),
-      onError: vi.fn(),
-      onRunCancelled: vi.fn(),
-      runPiranha: vi.fn().mockImplementation(async () => "123"),
-      cancelRun: vi.fn(),
-      openRunReport: vi.fn(),
-      openRunOutputFolder: vi.fn(),
-    };
+    (window as any).api = windowAPI;
     sut = new PiranhaElectronProvider();
   });
 
@@ -27,7 +29,7 @@ describe("piranhaElectronProvider", () => {
   test("constructor sets expected handlers", async () => {
     expect(sut.initialized).toBe(false);
 
-    const initialize = window.api.onInitialized.mock.calls[0][0];
+    const initialize = windowAPI.onInitialized.mock.calls[0][0];
     initialize();
     expect(sut.initialized).toBe(true);
 
@@ -35,8 +37,8 @@ describe("piranhaElectronProvider", () => {
 
     // Stream chunk and end messages are added to log
     expect(sut.log).toStrictEqual([]);
-    const addChunk = window.api.onChunk.mock.calls[0][0];
-    const encoder = new TextEncoder("utf-8");
+    const addChunk = windowAPI.onChunk.mock.calls[0][0];
+    const encoder = new TextEncoder();
     // Should split on newlines
     const expectedLog = [
       "test log message 1",
@@ -49,7 +51,7 @@ describe("piranhaElectronProvider", () => {
     expect(sut.log).toStrictEqual(expectedLog);
     expect(sut.runSucceeded).toBe(false);
 
-    const end = window.api.onEnd.mock.calls[0][0];
+    const end = windowAPI.onEnd.mock.calls[0][0];
     await end();
     expect(sut.log).toStrictEqual([...expectedLog, "Piranha run finished"]);
 
@@ -58,19 +60,19 @@ describe("piranhaElectronProvider", () => {
 
     //.. and the output folder will be used in open output calls
     await sut.openRunReport();
-    expect(window.api.openRunReport).toHaveBeenCalledWith(
+    expect(windowAPI.openRunReport).toHaveBeenCalledWith(
       "/test/output",
       "output_1",
     );
     await sut.openRunOutputFolder();
-    expect(window.api.openRunOutputFolder).toHaveBeenCalledWith(
+    expect(windowAPI.openRunOutputFolder).toHaveBeenCalledWith(
       "/test/output",
       "output_1",
     );
 
     sut.clearRun();
     expect(sut.error).toBe(null);
-    const setError = window.api.onError.mock.calls[0][0];
+    const setError = windowAPI.onError.mock.calls[0][0];
     setError("runError", "something went wrong");
     expect(sut.error).toStrictEqual({
       messageKey: "runError",
@@ -85,12 +87,12 @@ describe("piranhaElectronProvider", () => {
     expect(sut.running).toBe(false);
     sut.log.push("Earlier run message");
     await sut.runPiranha(testOptions);
-    expect(window.api.runPiranha).toHaveBeenCalledWith(testOptions);
+    expect(windowAPI.runPiranha).toHaveBeenCalledWith(testOptions);
     expect(sut.log).toStrictEqual([]);
     expect(sut.running).toBe(true);
 
     // Running should be set to false on end
-    const end = window.api.onEnd.mock.calls[0][0];
+    const end = windowAPI.onEnd.mock.calls[0][0];
     await end();
     expect(sut.running).toBe(false);
   });
@@ -99,8 +101,8 @@ describe("piranhaElectronProvider", () => {
     await sut.runPiranha(testOptions);
     sut.cancelRun();
     expect(sut.cancelling).toBe(true);
-    expect(window.api.cancelRun).toHaveBeenCalledWith("123");
-    const cancelled = window.api.onRunCancelled.mock.calls[0][0];
+    expect(windowAPI.cancelRun).toHaveBeenCalledWith("123");
+    const cancelled = windowAPI.onRunCancelled.mock.calls[0][0];
     await cancelled();
     expect(sut.cancelling).toBe(false);
     expect(sut.running).toBe(false);
@@ -118,7 +120,7 @@ describe("piranhaElectronProvider", () => {
   test("clears run", () => {
     sut.log.push("log msg 1");
     sut.log.push("log msg 2");
-    const setError = window.api.onError.mock.calls[0][0];
+    const setError = windowAPI.onError.mock.calls[0][0];
     setError("initErrorGuidanceWindows", "something went wrong");
     expect(sut.error).toStrictEqual({
       messageKey: "initErrorGuidanceWindows",

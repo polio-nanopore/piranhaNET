@@ -7,7 +7,7 @@
     userSettingsFormSchemaWeb,
     userSettingsFormSchemaElectron,
   } from "./RunFormSchema";
-  import { runParameters, settings, isWeb } from "../../lib/store.svelte.js";
+  import { runParameters, settings, isWeb } from "$lib/store.svelte.js";
 
   const { onpersist } = $props();
   let errors = $state<Record<string, string[] | undefined>>({});

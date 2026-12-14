@@ -33,7 +33,7 @@ const initialiseFileDialogHandler = async (): Promise<void> => {
   });
 };
 
-const relaunchApp = async (): Promise<void> => {
+const relaunchApp = async (): Promise<Page> => {
   await electronApp.close();
   electronApp = await launchApp();
   return await getWindow(electronApp);

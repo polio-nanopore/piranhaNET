@@ -13,7 +13,7 @@
     type PiranhaSettingsCommon,
     type RunSettings,
   } from "../../types";
-  import { persistentSettingsStore } from "../../lib/persistentSettingsStore";
+  import { persistentSettingsStore } from "$lib/persistentSettingsStore";
   import {
     runSettingsFormSchema,
     piranhaOutputSettingsFormSchemaWeb,

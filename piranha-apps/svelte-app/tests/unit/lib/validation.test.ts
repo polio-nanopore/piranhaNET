@@ -1,5 +1,5 @@
 import { describe, test, expect } from "vitest";
-import { validateSamplesFile } from "../../../src/lib/validation";
+import { validateSamplesFile } from "$lib/validation";
 import { i18n } from "$lib/i18n.svelte";
 
 const joinRows = (rows: string[]): string => rows.join("\n");

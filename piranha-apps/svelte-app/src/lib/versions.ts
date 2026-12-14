@@ -1,6 +1,6 @@
 import { isWeb } from "./store.svelte";
-import { piranhaProvider } from "$lib/piranhaProvider/piranhaProvider.svelte";
-import { PiranhaWebProvider } from "$lib/piranhaProvider/piranhaWebProvider.svelte";
+import { piranhaProvider } from "./piranhaProvider/piranhaProvider.svelte";
+import { PiranhaWebProvider } from "./piranhaProvider/piranhaWebProvider.svelte";
 import pkg from "../../../package.json" with { type: "json" };
 
 export interface ElectronVersions {

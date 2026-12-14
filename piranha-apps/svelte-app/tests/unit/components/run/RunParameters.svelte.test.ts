@@ -1,7 +1,7 @@
 import { describe, expect, test, beforeEach, beforeAll, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { render, waitFor } from "@testing-library/svelte";
-import { validateSamplesFile } from "../../../../src/lib/validation";
+import { validateSamplesFile } from "$lib/validation";
 import RunRelatedComponentInTestContext from "./RunRelatedComponentInTestContext.svelte";
 import {
   clearSettings,
@@ -22,7 +22,7 @@ import {
   initialiseStore,
   isWeb,
 } from "../../../../src/lib/store.svelte.js";
-import { PiranhaProtocol } from "../../../../src/types";
+import { PiranhaProtocol, PiranhaSettingsElectron} from "../../../../src/types";
 
 vi.mock("../../../../src/lib/validation", () => ({
   validateSamplesFile: vi.fn(),
@@ -45,7 +45,7 @@ describe("RunParameters", () => {
     settings.allMetadataToHeader = true;
 
     if (!isWeb()) {
-      settings.outputFolderPath = "/test/output";
+      (settings as PiranhaSettingsElectron).outputFolderPath = "/test/output";
     }
 
     Object.keys(defaultValues).forEach((key) => {
@@ -104,7 +104,7 @@ describe("RunParameters", () => {
     );
     await expectTranslations(
       (text) => {
-        const threadsInput = screen.getByLabelText(text);
+        const threadsInput = screen.getByLabelText(text) as HTMLInputElement;
         expect(threadsInput).toHaveAttribute("id", "threads-field");
         expect(threadsInput.value).toBe("10");
       },
@@ -162,7 +162,7 @@ describe("RunParameters", () => {
       }
       throw new Error("unexpected title");
     });
-    window.api = {
+    (window as any).api = {
       showFileDialog: mockShowFileDialog,
     };
   };
@@ -241,15 +241,15 @@ describe("RunParameters", () => {
       render(RunRelatedComponentInTestContext, {
         props: { componentName: "RunParameters" },
       });
-      expect(screen.getByLabelText("Name").value).toBe("store name");
+      expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("store name");
       expect(screen.getByTestId("samples-file-field-value")).toHaveTextContent(
         "/store/samples.csv",
       );
       expect(
         screen.getByTestId("minknow-folder-field-value"),
       ).toHaveTextContent("/store/MinKnow");
-      expect(screen.getByLabelText("Notes").value).toBe("store notes");
-      expect(screen.getByLabelText("Analysis threads").value).toBe("11");
+      expect((screen.getByLabelText("Notes") as HTMLInputElement).value).toBe("store notes");
+      expect((screen.getByLabelText("Analysis threads") as HTMLInputElement).value).toBe("11");
     });
 
     test("Shows error if analysis threads value is too low, too high or not an integer", async () => {
@@ -382,7 +382,7 @@ describe("RunParameters", () => {
       const samplesFile = new File(["test content"], "samples.csv", {
         type: "text/plain",
       });
-      mockChangeEventOnHTMLInputClick(samplesInput, [samplesFile]);
+      mockChangeEventOnHTMLInputClick(samplesInput as HTMLInputElement, [samplesFile]);
 
       const minknowFolderInput = screen.getByTestId(
         "folder-input-MinKnow folder",
@@ -397,7 +397,7 @@ describe("RunParameters", () => {
           value: `testFolder/${f.name}`,
         });
       });
-      mockChangeEventOnHTMLInputClick(minknowFolderInput, minknowFileList);
+      mockChangeEventOnHTMLInputClick(minknowFolderInput as HTMLInputElement, minknowFileList);
 
       await user.type(screen.getByLabelText("Name"), "test name");
       await user.click(screen.getByLabelText("Samples file"));
@@ -441,7 +441,7 @@ describe("RunParameters", () => {
       vi.spyOn(samplesFile, "text").mockImplementation(() => {
         throw new Error("cannot read text");
       });
-      mockChangeEventOnHTMLInputClick(samplesInput, [samplesFile]);
+      mockChangeEventOnHTMLInputClick(samplesInput as HTMLInputElement, [samplesFile]);
       await user.click(screen.getByLabelText("Samples file"));
       await user.click(screen.getByTestId("run"));
 
@@ -465,7 +465,7 @@ describe("RunParameters", () => {
       const samplesFile = new File(["test content"], "samples.csv", {
         type: "text/plain",
       });
-      mockChangeEventOnHTMLInputClick(samplesInput, [samplesFile]);
+      mockChangeEventOnHTMLInputClick(samplesInput as HTMLInputElement, [samplesFile]);
       await user.click(screen.getByLabelText("Samples file"));
       await user.click(screen.getByTestId("run"));
       expect(screen.getByTestId("samples-file-field-error")).toHaveTextContent(

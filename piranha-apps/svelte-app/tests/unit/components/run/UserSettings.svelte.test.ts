@@ -1,6 +1,6 @@
 import { describe, expect, test, beforeEach, vi } from "vitest";
 import RunRelatedComponentInTestContext from "./RunRelatedComponentInTestContext.svelte";
-import { initialiseStore, settings } from "../../../../src/lib/store.svelte.js";
+import { initialiseStore, settings } from "$lib/store.svelte.js";
 import { i18n } from "$lib/i18n.svelte";
 import {
   expectTranslations,
@@ -10,7 +10,8 @@ import {
 } from "../../utils";
 import userEvent from "@testing-library/user-event/dist/cjs/index.js";
 import { render, screen } from "@testing-library/svelte";
-import { persistentSettingsStore } from "../../../../src/lib/persistentSettingsStore";
+import { persistentSettingsStore } from "$lib/persistentSettingsStore";
+import {PiranhaSettingsElectron} from "../../../../src/types";
 
 describe("UserSettings", () => {
   beforeEach(() => {
@@ -19,11 +20,11 @@ describe("UserSettings", () => {
 
   const testRendersCommonFieldsAsExpected = async (): Promise<void> => {
     await expectTranslations(
-      (text) => expect(screen.getByLabelText(text).value).toBe("Test User"),
+      (text) => expect((screen.getByLabelText(text) as HTMLInputElement).value).toBe("Test User"),
       { en: /User name/, fr: /Nom d'utilisateur/, pt: /Nome de utilizador/ },
     );
     await expectTranslations(
-      (text) => expect(screen.getByLabelText(text).value).toBe("Test Inst"),
+      (text) => expect((screen.getByLabelText(text) as HTMLInputElement).value).toBe("Test Inst"),
       { en: /Institute/, fr: /Institut/, pt: /Instituto/ },
     );
   };
@@ -33,7 +34,7 @@ describe("UserSettings", () => {
       initialiseStore("electron");
       settings.userName = "Test User";
       settings.institute = "Test Inst";
-      settings.outputFolderPath = "/testOut";
+      (settings as PiranhaSettingsElectron).outputFolderPath = "/testOut";
     });
 
     test("renders values as expected", async () => {
@@ -81,7 +82,7 @@ describe("UserSettings", () => {
       mockPersistentSettingsStore({});
 
       const mockShowFileDialog = vi.fn().mockImplementation(() => "/newOut");
-      window.api = {
+      (window as any).api = {
         showFileDialog: mockShowFileDialog,
       };
 
@@ -118,7 +119,7 @@ describe("UserSettings", () => {
       });
 
       await user.click(screen.getByLabelText("Output folder"));
-      expect(settings.outputFolderPath).toBe("/newOut");
+      expect((settings as PiranhaSettingsElectron).outputFolderPath).toBe("/newOut");
       expect(onchange).toHaveBeenCalledTimes(19);
       expect(
         persistentSettingsStore.saveUserSettingsElectron,
@@ -153,7 +154,7 @@ describe("UserSettings", () => {
       mockPersistentSettingsStore({});
 
       const mockShowFileDialog = vi.fn().mockImplementation(() => "/newOut");
-      window.api = {
+      (window as any).api = {
         showFileDialog: mockShowFileDialog,
       };
 

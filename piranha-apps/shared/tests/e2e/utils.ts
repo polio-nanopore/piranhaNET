@@ -226,8 +226,8 @@ export const expectErrorsOnIncompleteWelcomeScreen = async (
 export const expectErrorsOnIncompleteRunParameters = async (
   page: Page,
   isWeb = false,
-  setSamplesFileInput,
-  setMinknowFolderInput,
+  setSamplesFileInput?,
+  setMinknowFolderInput?,
 ): Promise<void> => {
   // click run on next screen - should get errors on all parameters except threads, and also on run settings
   const runButton = await getRunButton(page);

@@ -6,7 +6,7 @@ import { expectTranslations } from "../utils";
 import { mockPiranhaProvider } from "../MockPiranhaProvider.svelte.js";
 import { i18n } from "$lib/i18n.svelte";
 import { tick } from "svelte";
-import { initialiseStore } from "../../../src/lib/store.svelte";
+import { initialiseStore } from "$lib/store.svelte";
 
 describe("App", () => {
   const expectedInitTranslations = {
@@ -38,7 +38,7 @@ describe("App", () => {
     const props = isWeb
       ? { mode: "web", apiUrl: "http://testAPI" }
       : { mode: "electron" };
-    render(AppRouter, { props });
+    render(AppRouter, { props } as any);
   };
 
   test("renders as expected before initialized", async () => {

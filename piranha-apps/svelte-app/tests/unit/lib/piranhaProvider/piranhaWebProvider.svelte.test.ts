@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
-import { PiranhaWebProvider } from "../../../../src/lib/piranhaProvider/piranhaWebProvider.svelte.js";
-import zipFiles from "../../../../src/lib/zipFiles";
+import { PiranhaWebProvider } from "$lib/piranhaProvider/piranhaWebProvider.svelte.js";
+import zipFiles from "$lib/zipFiles";
 
 vi.mock(
   "../../../../src/lib/zipFiles",
@@ -8,8 +8,7 @@ vi.mock(
     default: vi
       .fn()
       .mockResolvedValue(new Blob(["test zip"], { type: "application/zip" })),
-  }),
-  { hoisted: true },
+  })
 );
 
 const testOptions = {
@@ -95,13 +94,15 @@ describe("piranhaWebProvider", () => {
     expect(url).toBe(
       "http://test/run?runName=Test+Name&analysisThreads=10&lang=English",
     );
-    const formData = options.body as FormData;
-    expect(formData.get("samplesFile").name).toBe("samples.csv");
-    expect(await formData.get("samplesFile").text()).toBe(
+    const formData = options!.body as FormData;
+    const samplesFile = formData.get("samplesFile") as File;
+    expect(samplesFile.name).toBe("samples.csv");
+    expect(await samplesFile.text()).toBe(
       "test samples content",
     );
-    expect(formData.get("minknowZip").type).toBe("application/zip");
-    expect(await formData.get("minknowZip").text()).toBe("test zip");
+    const minknowZip = formData.get("minknowZip") as File;
+    expect(minknowZip.type).toBe("application/zip");
+    expect(await minknowZip.text()).toBe("test zip");
 
     expect(sut.log).toStrictEqual([
       "Zipping MinKnow folder",

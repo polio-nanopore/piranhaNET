@@ -4,10 +4,10 @@ import { screen, render, within, fireEvent } from "@testing-library/svelte";
 import {
   PiranhaOrientation,
   PiranhaProtocol,
-  PiranhaSettings,
+  PiranhaSettingsElectron, PiranhaSettingsWeb,
 } from "../../../../src/types";
 import userEvent from "@testing-library/user-event/dist/cjs/index.js";
-import { initialiseStore, settings } from "../../../../src/lib/store.svelte.js";
+import { initialiseStore, settings } from "$lib/store.svelte.js";
 import {
   expectTranslations,
   mockPersistentSettingsStore,
@@ -15,34 +15,37 @@ import {
   ERROR_CLASS,
   expectNoErrors,
 } from "../../utils";
-import { persistentSettingsStore } from "../../../../src/lib/persistentSettingsStore";
+import { persistentSettingsStore } from "$lib/persistentSettingsStore";
 import { i18n } from "$lib/i18n.svelte";
 
 describe("Settings", () => {
-  const defaultSettings: PiranhaSettings = {
+  const defaultWebSettings: PiranhaSettingsWeb = {
     // userSettings
     userName: "testUser",
     institute: "testInst",
-    outputFolderPath: "/test",
-    //runSettings
+    // runSettings
     protocol: PiranhaProtocol.Stool,
     positiveControl: "pos",
     negativeControl: "neg",
     //piranhaOutputSettings:
     orientation: PiranhaOrientation.Horizontal,
     outputPrefix: "op",
-    overwriteOutput: false,
     outputIntermediateFiles: false,
     allMetadataToHeader: true,
+  };
+
+  const defaultElectronSettings: PiranhaSettingsElectron = {
+    ...defaultWebSettings,
+    // userSettings
+    outputFolderPath: "/test",
+    //piranhaOutputSettings
+    overwriteOutput: false,
     dateStamp: true,
   };
 
   const user = userEvent.setup();
   beforeEach(() => {
     i18n.lang = "en";
-    Object.keys(defaultSettings).forEach((key) => {
-      settings[key] = defaultSettings[key];
-    });
   });
 
   type SectionName = "runSettings" | "userSettings" | "piranhaOutputSettings";
@@ -100,7 +103,7 @@ describe("Settings", () => {
         section,
         sectionFn,
         translations,
-      ): void => {
+      ): Promise<void> => {
         await expectTranslations((text) => {
           if (expectedSections.includes(section)) {
             expect(within(sectionFn()).getByText(text)).toBeVisible();
@@ -138,12 +141,12 @@ describe("Settings", () => {
   }
 
   const expectErrorsDisplayed = (
-    expectedErrors: Record<SectionName, ExpectedError[]>,
+    expectedErrors: Partial<Record<SectionName, ExpectedError[]>>,
   ): void => {
     ["runSettings", "userSettings", "piranhaOutputSettings"].forEach(
       (section) => {
         const sectionEl = screen.getByTestId(section);
-        const foundErrorEls = [];
+        const foundErrorEls = [] as HTMLElement[];
         const allErrors = sectionEl.querySelectorAll(`.${ERROR_CLASS}`);
         if (Object.keys(expectedErrors).includes(section)) {
           for (const error of expectedErrors[section]) {
@@ -175,7 +178,7 @@ describe("Settings", () => {
   };
 
   test("renders as expected when run settings have been initialised and there are no errors", async () => {
-    mockPersistentSettingsStore({ runSettings: defaultSettings });
+    mockPersistentSettingsStore({ runSettings: defaultElectronSettings });
     renderInI18nTestContext(RunRelatedComponentInTestContext, {
       props: { componentName: "Settings", errors: {} },
     });
@@ -187,13 +190,19 @@ describe("Settings", () => {
     expect(container.querySelector("#protocol-field")).toHaveTextContent(
       "stool",
     );
-    expect(screen.getByLabelText("Positive control").value).toBe("pos");
-    expect(screen.getByLabelText("Negative control").value).toBe("neg");
+    expect((screen.getByLabelText("Positive control") as HTMLInputElement).value).toBe("pos");
+    expect((screen.getByLabelText("Negative control") as HTMLInputElement).value).toBe("neg");
   };
 
   describe("electron mode", () => {
     beforeAll(() => {
       initialiseStore("electron");
+    });
+
+    beforeEach(() => {
+      Object.keys(defaultElectronSettings).forEach((key) => {
+        settings[key] = defaultElectronSettings[key];
+      });
     });
 
     test("renders as expected when run settings have not been initialised and there are no errors", async () => {
@@ -220,8 +229,8 @@ describe("Settings", () => {
 
       // Open User Settings accordion item
       await user.click(screen.getByTestId("userSettings"));
-      expect(screen.getByLabelText("User name").value).toBe("testUser");
-      expect(screen.getByLabelText("Institute").value).toBe("testInst");
+      expect((screen.getByLabelText("User name") as HTMLInputElement).value).toBe("testUser");
+      expect((screen.getByLabelText("Institute") as HTMLInputElement).value).toBe("testInst");
       expect(screen.getByTestId("output-folder-field-value")).toHaveTextContent(
         "/test",
       );
@@ -235,7 +244,7 @@ describe("Settings", () => {
       expect(container.querySelector("#orientation-field")).toHaveTextContent(
         "horizontal",
       );
-      expect(screen.getByLabelText("Output prefix").value).toBe("op");
+      expect((screen.getByLabelText("Output prefix") as HTMLInputElement).value).toBe("op");
       expect(screen.getByLabelText("Overwrite output")).toHaveAttribute(
         "data-state",
         "unchecked",
@@ -261,7 +270,7 @@ describe("Settings", () => {
 
     test("renders with expected open sections when there are errors in settings", async () => {
       // any sections with errors should be opened - runSettings and userSettings
-      mockPersistentSettingsStore({ runSettings: defaultSettings });
+      mockPersistentSettingsStore({ runSettings: defaultElectronSettings });
       const errors = testErrors();
       const { rerender } = renderInI18nTestContext(
         RunRelatedComponentInTestContext,
@@ -338,7 +347,7 @@ describe("Settings", () => {
     });
 
     test("handles updates to run settings by saving settings and calling onchange", async () => {
-      mockPersistentSettingsStore({ runSettings: defaultSettings });
+      mockPersistentSettingsStore({ runSettings: defaultElectronSettings });
       const onchange = vi.fn();
       const { container } = render(RunRelatedComponentInTestContext, {
         props: { componentName: "Settings", errors: {}, onchange },
@@ -350,7 +359,7 @@ describe("Settings", () => {
       await user.click(screen.getByTestId("runSettings"));
 
       // protocol
-      await user.click(container.querySelector("#protocol-field"));
+      await user.click(container.querySelector("#protocol-field")!);
       expect(container.querySelector("#protocol-field")).toHaveAttribute(
         "data-state",
         "open",
@@ -362,7 +371,7 @@ describe("Settings", () => {
       expect(settings.protocol).toBe(PiranhaProtocol.Isolate);
       expect(onchange).toHaveBeenCalledTimes(1);
       expect(persistentSettingsStore.saveRunSettings).toHaveBeenLastCalledWith({
-        ...defaultSettings,
+        ...defaultElectronSettings,
         protocol: PiranhaProtocol.Isolate,
         positiveControl: "pos",
         negativeControl: "neg",
@@ -374,7 +383,7 @@ describe("Settings", () => {
       await user.type(posControlInput, "new pos");
       expect(onchange).toHaveBeenCalledTimes(9); // get one change per keystroke...
       expect(persistentSettingsStore.saveRunSettings).toHaveBeenLastCalledWith({
-        ...defaultSettings,
+        ...defaultElectronSettings,
         protocol: PiranhaProtocol.Isolate,
         positiveControl: "new pos",
         negativeControl: "neg",
@@ -386,7 +395,7 @@ describe("Settings", () => {
       await user.type(negControlInput, "new neg");
       expect(onchange).toHaveBeenCalledTimes(17);
       expect(persistentSettingsStore.saveRunSettings).toHaveBeenLastCalledWith({
-        ...defaultSettings,
+        ...defaultElectronSettings,
         protocol: PiranhaProtocol.Isolate,
         positiveControl: "new pos",
         negativeControl: "new neg",
@@ -399,7 +408,7 @@ describe("Settings", () => {
     });
 
     test("handles updates to piranha output settings by calling onchange", async () => {
-      mockPersistentSettingsStore({ runSettings: defaultSettings });
+      mockPersistentSettingsStore({ runSettings: defaultElectronSettings });
       const onchange = vi.fn();
       const { container } = render(RunRelatedComponentInTestContext, {
         props: { componentName: "Settings", errors: {}, onchange },
@@ -416,7 +425,7 @@ describe("Settings", () => {
       expect(onchange).toHaveBeenCalledTimes(7);
 
       expect(settings.orientation).toBe(PiranhaOrientation.Horizontal);
-      await user.click(container.querySelector("#orientation-field"));
+      await user.click(container.querySelector("#orientation-field")!);
       expect(container.querySelector("#orientation-field")).toHaveAttribute(
         "data-state",
         "open",
@@ -441,18 +450,25 @@ describe("Settings", () => {
       expect(onchange).toHaveBeenCalledTimes(12);
 
       // Test settings have been updated
-      expect(settings.orientation).toBe(PiranhaOrientation.Vertical);
-      expect(settings.outputPrefix).toBe("new op");
-      expect(settings.overwriteOutput).toBe(true);
-      expect(settings.outputIntermediateFiles).toBe(true);
-      expect(settings.allMetadataToHeader).toBe(false);
-      expect(settings.dateStamp).toBe(false);
+      const electronSettings = settings as PiranhaSettingsElectron;
+      expect(electronSettings.orientation).toBe(PiranhaOrientation.Vertical);
+      expect(electronSettings.outputPrefix).toBe("new op");
+      expect(electronSettings.overwriteOutput).toBe(true);
+      expect(electronSettings.outputIntermediateFiles).toBe(true);
+      expect(electronSettings.allMetadataToHeader).toBe(false);
+      expect(electronSettings.dateStamp).toBe(false);
     });
   });
 
   describe("web mode", () => {
     beforeAll(() => {
       initialiseStore("web");
+    });
+
+    beforeEach(() => {
+      Object.keys(defaultWebSettings).forEach((key) => {
+        settings[key] = defaultWebSettings[key];
+      });
     });
 
     test("renders expected settings values", async () => {
@@ -466,8 +482,8 @@ describe("Settings", () => {
 
       // Open User Settings accordion item
       await user.click(screen.getByTestId("userSettings"));
-      expect(screen.getByLabelText("User name").value).toBe("testUser");
-      expect(screen.getByLabelText("Institute").value).toBe("testInst");
+      expect((screen.getByLabelText("User name") as HTMLInputElement).value).toBe("testUser");
+      expect((screen.getByLabelText("Institute") as HTMLInputElement).value).toBe("testInst");
       expect(screen.queryByTestId("output-folder-field-value")).toBeNull();
 
       // Open Run Settings accordion item
@@ -479,7 +495,7 @@ describe("Settings", () => {
       expect(container.querySelector("#orientation-field")).toHaveTextContent(
         "horizontal",
       );
-      expect(screen.getByLabelText("Output prefix").value).toBe("op");
+      expect((screen.getByLabelText("Output prefix") as HTMLInputElement).value).toBe("op");
       expect(screen.queryByLabelText("Overwrite output")).toBeNull();
       expect(
         screen.getByLabelText("Output intermediate files"),

@@ -1,6 +1,6 @@
 import { describe, test, expect } from "vitest";
-import getVersions from "../../../src/lib/versions";
-import { initialiseStore } from "../../../src/lib/store.svelte";
+import getVersions, {ElectronVersions, WebVersions} from "$lib/versions";
+import { initialiseStore } from "$lib/store.svelte";
 import { mockPiranhaProvider } from "../MockPiranhaProvider.svelte";
 import pkg from "../../../../package.json";
 
@@ -16,7 +16,7 @@ describe("versions", () => {
       apiVersions: { api: "1.0.0", piranha: "2.0.0" },
     });
 
-    const result = await getVersions();
+    const result = await getVersions() as WebVersions;
     expect(result.piranha).toBe("2.0.0");
     expect(result.piranhaNetApi).toBe("1.0.0");
     expect(result.piranhaNetWeb).toBe(pkg.version);
@@ -24,7 +24,7 @@ describe("versions", () => {
 
   test("in electron mode", async () => {
     initialiseStore("electron");
-    const result = await getVersions();
+    const result = await getVersions() as ElectronVersions;
     expect(result.piranha).toBe(pkg.piranhaVersion);
     expect(result.piranhaNet).toBe(pkg.version);
   });

@@ -24,7 +24,7 @@ describe("persistentSettingsStore", () => {
     persistentSettingsStore.saveUserSettingsWeb({
       ...testUserSettingsWeb,
       someOtherKey: "some value",
-    });
+    } as any);
     expect(mockSetItem).toHaveBeenCalledWith(
       "userSettings",
       JSON.stringify(testUserSettingsWeb),
@@ -35,7 +35,7 @@ describe("persistentSettingsStore", () => {
     persistentSettingsStore.saveUserSettingsElectron({
       ...testUserSettingsElectron,
       someOtherKey: "some value",
-    });
+    } as any);
     expect(mockSetItem).toHaveBeenCalledWith(
       "userSettings",
       JSON.stringify(testUserSettingsElectron),
@@ -61,7 +61,7 @@ describe("persistentSettingsStore", () => {
     persistentSettingsStore.saveRunSettings({
       ...testRunSettings,
       someOtherKey: "some value",
-    });
+    } as any);
     expect(mockSetItem).toHaveBeenCalledWith(
       "runSettings",
       JSON.stringify(testRunSettings),

@@ -1,4 +1,4 @@
-import { describe, expect, test, beforeEach, vi } from "vitest";
+import { describe, expect, test, beforeEach, vi, Mock} from "vitest";
 import { screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import {
@@ -68,7 +68,7 @@ describe("FileSelect", () => {
       const mockShowFileDialog = vi
         .fn()
         .mockImplementation(() => "/selected/file.csv");
-      window.api = {
+      (window as any).api = {
         showFileDialog: mockShowFileDialog,
       };
       renderInI18nTestContext(FileSelect, {
@@ -98,7 +98,7 @@ describe("FileSelect", () => {
     test("does no update if dialog is cancelled", async () => {
       const mockOnChange = vi.fn();
       const mockShowFileDialog = vi.fn().mockImplementation(() => null);
-      window.api = {
+      (window as any).api = {
         showFileDialog: mockShowFileDialog,
       };
       renderInI18nTestContext(FileSelect, {
@@ -121,7 +121,7 @@ describe("FileSelect", () => {
   });
 
   describe("web mode", () => {
-    const renderFolderSelect = (onchange = null): void => {
+    const renderFolderSelect = (onchange: Mock | null = null): void => {
       renderInI18nTestContext(FileSelect, {
         props: {
           mode: "web",
@@ -134,7 +134,7 @@ describe("FileSelect", () => {
       });
     };
 
-    const renderFileSelect = (onchange = null): void => {
+    const renderFileSelect = (onchange: Mock | null = null): void => {
       renderInI18nTestContext(FileSelect, {
         props: {
           mode: "web",
@@ -164,7 +164,7 @@ describe("FileSelect", () => {
     test("updates value and calls onchange for file select", async () => {
       const mockOnChange = vi.fn();
       renderFileSelect(mockOnChange);
-      const input = screen.getByTestId("file-input-test");
+      const input = screen.getByTestId("file-input-test") as HTMLInputElement;
       const fakeFileList = [
         new File(["test content"], "file1.txt", { type: "text/plain" }),
       ];
@@ -178,7 +178,7 @@ describe("FileSelect", () => {
     test("updates value and calls onchange for folder select", async () => {
       const mockOnChange = vi.fn();
       renderFolderSelect(mockOnChange);
-      const input = screen.getByTestId("folder-input-test");
+      const input = screen.getByTestId("folder-input-test") as HTMLInputElement;
       const fakeFileList = [
         new File(["test content"], "file1.txt", { type: "text/plain" }),
         new File(["more test content"], "file2.txt", { type: "text/plain" }),
@@ -204,11 +204,11 @@ describe("FileSelect", () => {
       renderFolderSelect(mockOnChange);
       const input = screen.getByTestId("folder-input-test");
       const fakeFileList = [];
-      mockChangeEventOnHTMLInputClick(input, fakeFileList);
+      mockChangeEventOnHTMLInputClick(input as HTMLInputElement, fakeFileList);
       const button = screen.getByRole("button");
       await user.click(button);
 
-      expect(input.files).toBe(fakeFileList);
+      expect((input as HTMLInputElement).files).toBe(fakeFileList);
       expect(mockOnChange).toHaveBeenCalledWith("", []);
     });
   });
