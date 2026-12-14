@@ -51,7 +51,7 @@ describe("Settings", () => {
     i18n.lang = "en";
   });
 
-  const setupDefaults = (isWeb: boolean) => {
+  const setupDefaults = (isWeb: boolean): void => {
     const defaultSettings = isWeb ? defaultSettingsWeb : defaultSettingsElectron;
     Object.keys(defaultSettings).forEach((key) => {
       settings[key] = defaultSettings[key];

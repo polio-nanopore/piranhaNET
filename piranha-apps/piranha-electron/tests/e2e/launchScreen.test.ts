@@ -25,7 +25,7 @@ const initialiseFileDialogHandler = async (): Promise<void> => {
       if (options.title === "MinKnow folder") {
         return join(testDataDir, "minknow");
       }
-      if (options.title === "Output folder")
+      if (options.title === "Output folder") {
         return join(sourceDir, "test-results");
       }
 

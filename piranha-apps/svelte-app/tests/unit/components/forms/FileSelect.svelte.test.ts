@@ -30,7 +30,7 @@ const expectChooseFileTranslations = async (): Promise<void> => {
   );
 };
 
-const getClearButton = (title: string) => screen.getByTestId(`clear-button-${title}`);
+const getClearButton = (title: string): HTMLElement  => screen.getByTestId(`clear-button-${title}`);
 
 const expectClearButtonToBeVisible = (title: string): Promise<void> => {
   expect(getClearButton(title)).toBeVisible();

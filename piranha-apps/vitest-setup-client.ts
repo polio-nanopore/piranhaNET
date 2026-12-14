@@ -30,9 +30,9 @@ if (typeof window !== "undefined") {
 }
 
 class ResizeObserverMock {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
+  observe = vi.fn()
+  unobserve = vi.fn()
+  disconnect = vi.fn()
 }
 
 globalThis.ResizeObserver = ResizeObserverMock as typeof ResizeObserver
