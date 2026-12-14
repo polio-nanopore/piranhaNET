@@ -54,11 +54,17 @@ export interface UserSettingsElectron extends UserSettingsCommon {
 
 export interface UserSettingsWeb extends UserSettingsCommon {}
 
-export interface RunSettings {
+export interface RunSettingsCommon {
   protocol: PiranhaProtocol;
   positiveControl?: string;
   negativeControl?: string;
 }
+
+export interface RunSettingsElectron extends RunSettingsCommon {
+  phyloDataFolderPath?: string;
+}
+
+export interface RunSettingsWeb extends RunSettingsCommon {}
 
 // Piranha Output Settings - unlike UserSettings and RunSettings these are not persisted between runs
 export interface PiranhaSettingsCommon {
@@ -69,13 +75,13 @@ export interface PiranhaSettingsCommon {
 }
 
 export interface PiranhaSettingsElectron
-  extends PiranhaSettingsCommon, UserSettingsElectron, RunSettings {
+  extends PiranhaSettingsCommon, UserSettingsElectron, RunSettingsElectron {
   overwriteOutput: boolean;
   dateStamp: boolean;
 }
 
 export interface PiranhaSettingsWeb
-  extends PiranhaSettingsCommon, UserSettingsWeb, RunSettings {}
+  extends PiranhaSettingsCommon, UserSettingsWeb, RunSettingsWeb {}
 
 /**
  * Combine settings and per-run parameters to make the full Piranha options required by the electron runner

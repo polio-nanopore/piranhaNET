@@ -4,7 +4,8 @@ import { screen, render, within, fireEvent } from "@testing-library/svelte";
 import {
   PiranhaOrientation,
   PiranhaProtocol,
-  PiranhaSettings,
+  PiranhaSettingsWeb,
+  PiranhaSettingsElectron
 } from "../../../../src/types";
 import userEvent from "@testing-library/user-event/dist/cjs/index.js";
 import { initialiseStore, settings } from "../../../../src/lib/store.svelte.js";
@@ -19,11 +20,10 @@ import { persistentSettingsStore } from "../../../../src/lib/persistentSettingsS
 import { i18n } from "$lib/i18n.svelte";
 
 describe("Settings", () => {
-  const defaultSettings: PiranhaSettings = {
+  const defaultSettingsWeb: PiranhaSettingsWeb = {
     // userSettings
     userName: "testUser",
     institute: "testInst",
-    outputFolderPath: "/test",
     //runSettings
     protocol: PiranhaProtocol.Stool,
     positiveControl: "pos",
@@ -31,19 +31,32 @@ describe("Settings", () => {
     //piranhaOutputSettings:
     orientation: PiranhaOrientation.Horizontal,
     outputPrefix: "op",
-    overwriteOutput: false,
     outputIntermediateFiles: false,
     allMetadataToHeader: true,
+  };
+
+  const defaultSettingsElectron: PiranhaSettingsElectron = {
+    ...defaultSettingsWeb,
+    //userSettings
+    outputFolderPath: "/test",
+    //runSettings
+    phyloDataFolderPath: "/test/supp_data",
+    //piranhaOutputSettings
+    overwriteOutput: false,
     dateStamp: true,
   };
 
   const user = userEvent.setup();
   beforeEach(() => {
     i18n.lang = "en";
+  });
+
+  const setupDefaults = (isWeb: boolean) => {
+    const defaultSettings = isWeb ? defaultSettingsWeb : defaultSettingsElectron;
     Object.keys(defaultSettings).forEach((key) => {
       settings[key] = defaultSettings[key];
     });
-  });
+  };
 
   type SectionName = "runSettings" | "userSettings" | "piranhaOutputSettings";
 
@@ -175,7 +188,7 @@ describe("Settings", () => {
   };
 
   test("renders as expected when run settings have been initialised and there are no errors", async () => {
-    mockPersistentSettingsStore({ runSettings: defaultSettings });
+    mockPersistentSettingsStore({ runSettings: defaultSettingsElectron });
     renderInI18nTestContext(RunRelatedComponentInTestContext, {
       props: { componentName: "Settings", errors: {} },
     });
@@ -183,17 +196,28 @@ describe("Settings", () => {
     await expectOpenSections([]);
   });
 
-  const testExpectedRunSettings = async (container): Promise<void> => {
+  const testExpectedRunSettings = async (container, isWeb: boolean): Promise<void> => {
     expect(container.querySelector("#protocol-field")).toHaveTextContent(
       "stool",
     );
     expect(screen.getByLabelText("Positive control").value).toBe("pos");
     expect(screen.getByLabelText("Negative control").value).toBe("neg");
+    if (isWeb) {
+      expect(screen.queryByLabelText("Phylogenetic data folder")).toBeNull();
+    } else {
+      expect(screen.getByTestId("phylo-data-folder-path-field-value")).toHaveTextContent(
+        "/test/supp_data",
+      );
+    }
   };
 
   describe("electron mode", () => {
     beforeAll(() => {
       initialiseStore("electron");
+    });
+
+    beforeEach(() => {
+      setupDefaults(false);
     });
 
     test("renders as expected when run settings have not been initialised and there are no errors", async () => {
@@ -228,7 +252,7 @@ describe("Settings", () => {
 
       // Open Run Settings accordion item
       await user.click(screen.getByTestId("runSettings"));
-      await testExpectedRunSettings(container);
+      await testExpectedRunSettings(container, false);
 
       // Open Piranha Output Settings accordion item
       await user.click(screen.getByTestId("piranhaOutputSettings"));
@@ -455,6 +479,10 @@ describe("Settings", () => {
       initialiseStore("web");
     });
 
+    beforeEach(() => {
+      setupDefaults(true);
+    });
+
     test("renders expected settings values", async () => {
       mockPersistentSettingsStore({});
       const { container } = render(RunRelatedComponentInTestContext, {
@@ -472,7 +500,7 @@ describe("Settings", () => {
 
       // Open Run Settings accordion item
       await user.click(screen.getByTestId("runSettings"));
-      await testExpectedRunSettings(container);
+      await testExpectedRunSettings(container, true);
 
       // Open Piranha Output Settings accordion item
       await user.click(screen.getByTestId("piranhaOutputSettings"));

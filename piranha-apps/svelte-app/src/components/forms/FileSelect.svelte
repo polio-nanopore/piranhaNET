@@ -91,6 +91,7 @@
 <div id={`${id}-container`} class="flex">
   <Button
     {id}
+    data-testid={id}
     class="rounded-r-none border-0"
     onclick={mode == "electron" ? showElectronDialog : showWebDialog}
     >{selectFolder ? m.formsChooseFolder() : m.formsChooseFile()}</Button
@@ -124,7 +125,7 @@
     {#if allowClear && value}
       <Tooltip.Root>
         <Tooltip.Trigger class="float-right ml-2">
-          <Button variant="ghost" size="xs" class="float-right" onclick={() => {updateValue('')}} aria-label={m.clearValue()}>
+          <Button variant="ghost" size="xs" data-testid={`clear-button-${title}`} class="float-right" onclick={() => {updateValue('')}} aria-label={m.clearValue()}>
             <X strokeWidth={3}></X>
           </Button>
         </Tooltip.Trigger>

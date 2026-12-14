@@ -6,7 +6,7 @@ import {
   renderInI18nTestContext,
   mockChangeEventOnHTMLInputClick,
 } from "../../utils";
-import FileSelect from "../../../../src/components/forms/FileSelect.svelte";
+import TestFileSelect from "./TestFileSelect.svelte";
 
 const expectChooseFolderTranslations = async (): Promise<void> => {
   await expectTranslations(
@@ -30,6 +30,16 @@ const expectChooseFileTranslations = async (): Promise<void> => {
   );
 };
 
+const getClearButton = (title: string) => screen.getByTestId(`clear-button-${title}`);
+
+const expectClearButtonToBeVisible = (title: string): Promise<void> => {
+  expect(getClearButton(title)).toBeVisible();
+}
+
+const expectClearButtonNotToBeVisible = (title: string): Promise<void> => {
+  expect(screen.queryByTestId(`clear-button-${title}`)).toBeNull();
+}
+
 describe("FileSelect", () => {
   let user;
   beforeEach(() => {
@@ -38,29 +48,48 @@ describe("FileSelect", () => {
 
   describe("electron mode", () => {
     test("renders as expected for folder select", async () => {
-      renderInI18nTestContext(FileSelect, {
+      renderInI18nTestContext(TestFileSelect, {
         props: {
           mode: "electron",
           selectFolder: true,
           filters: [],
           value: "/default",
+          title: "test"
         },
       });
       await expectChooseFolderTranslations();
       expect(screen.getByText("/default")).toBeVisible();
+      expectClearButtonNotToBeVisible("test");
     });
 
     test("renders as expected for file select", async () => {
-      renderInI18nTestContext(FileSelect, {
+      renderInI18nTestContext(TestFileSelect, {
         props: {
           mode: "electron",
           selectFolder: false,
           filters: [],
           value: "/default/samples.csv",
+          title: "test"
         },
       });
       await expectChooseFileTranslations();
       expect(screen.getByText("/default/samples.csv")).toBeVisible();
+      expectClearButtonNotToBeVisible("Test");
+    });
+
+    test("renders as expected when allow clear", async () => {
+      renderInI18nTestContext(TestFileSelect, {
+        props: {
+          mode: "electron",
+          selectFolder: true,
+          filters: [],
+          value: "/default",
+          title: "test",
+          allowClear: true
+        },
+      });
+      await expectChooseFolderTranslations();
+      expectClearButtonToBeVisible("test");
     });
 
     test("shows dialog, updates values and calls onchange", async () => {
@@ -71,9 +100,10 @@ describe("FileSelect", () => {
       window.api = {
         showFileDialog: mockShowFileDialog,
       };
-      renderInI18nTestContext(FileSelect, {
+      renderInI18nTestContext(TestFileSelect, {
         props: {
           mode: "electron",
+          id: "test-id",
           title: "Test Title",
           selectFolder: false,
           filters: [{ name: "csv", extensions: ["csv"] }],
@@ -82,7 +112,7 @@ describe("FileSelect", () => {
         },
       });
 
-      const button = screen.getByRole("button");
+      const button = screen.getByTestId("test-id");
       await user.click(button);
       expect(mockShowFileDialog).toHaveBeenCalledWith({
         title: "Test Title",
@@ -101,10 +131,11 @@ describe("FileSelect", () => {
       window.api = {
         showFileDialog: mockShowFileDialog,
       };
-      renderInI18nTestContext(FileSelect, {
+      renderInI18nTestContext(TestFileSelect, {
         props: {
           mode: "electron",
           title: "Test Title",
+          id: "test-id",
           selectFolder: false,
           filters: [{ name: "csv", extensions: ["csv"] }],
           onchange: mockOnChange,
@@ -112,17 +143,37 @@ describe("FileSelect", () => {
         },
       });
 
-      const button = screen.getByRole("button");
+      const button = screen.getByTestId("test-id");
       await user.click(button);
 
       expect(mockOnChange).not.toHaveBeenCalled();
       expect(screen.getByText("/default/samples.csv")).toBeVisible();
     });
+
+    test("clear button click clears value and calls onchange", async () => {
+      const mockOnChange = vi.fn();
+      renderInI18nTestContext(TestFileSelect, {
+        props: {
+          mode: "electron",
+          id: "test-id",
+          title: "test",
+          selectFolder: true,
+          onchange: mockOnChange,
+          value: "/default",
+          allowClear: true
+        },
+      });
+
+      const button = getClearButton("test");
+      await user.click(button);
+
+      expect(mockOnChange).toHaveBeenCalledWith("");
+    });
   });
 
   describe("web mode", () => {
-    const renderFolderSelect = (onchange = null): void => {
-      renderInI18nTestContext(FileSelect, {
+    const renderFolderSelect = (onchange = null, allowClear = false): void => {
+      renderInI18nTestContext(TestFileSelect, {
         props: {
           mode: "web",
           selectFolder: true,
@@ -130,12 +181,13 @@ describe("FileSelect", () => {
           value: "/default",
           title: "test",
           onchange,
+          allowClear
         },
       });
     };
 
     const renderFileSelect = (onchange = null): void => {
-      renderInI18nTestContext(FileSelect, {
+      renderInI18nTestContext(TestFileSelect, {
         props: {
           mode: "web",
           selectFolder: false,
@@ -152,6 +204,7 @@ describe("FileSelect", () => {
       await expectChooseFolderTranslations();
       expect(screen.getByText("/default")).toBeVisible();
       expect(screen.getByTestId("folder-input-test")).not.toBeVisible();
+      expectClearButtonNotToBeVisible("test");
     });
 
     test("renders as expected for file select", async () => {
@@ -159,6 +212,15 @@ describe("FileSelect", () => {
       await expectChooseFileTranslations();
       expect(screen.getByText("/default/samples.csv")).toBeVisible();
       expect(screen.getByTestId("file-input-test")).not.toBeVisible();
+      expectClearButtonNotToBeVisible("test");
+    });
+
+    test("renders as expected when allow clear", async () => {
+      renderFolderSelect(null, true);
+      await expectChooseFolderTranslations();
+      expect(screen.getByText("/default")).toBeVisible();
+      expect(screen.getByTestId("folder-input-test")).not.toBeVisible();
+      expectClearButtonToBeVisible("test");
     });
 
     test("updates value and calls onchange for file select", async () => {
@@ -210,6 +272,26 @@ describe("FileSelect", () => {
 
       expect(input.files).toBe(fakeFileList);
       expect(mockOnChange).toHaveBeenCalledWith("", []);
+    });
+
+    test("clear button click clears value and calls onchange", async () => {
+      const mockOnChange = vi.fn();
+      renderInI18nTestContext(TestFileSelect, {
+        props: {
+          mode: "web",
+          id: "test-id",
+          title: "test",
+          selectFolder: true,
+          onchange: mockOnChange,
+          value: "default",
+          allowClear: true
+        },
+      });
+
+      const button = getClearButton("test");
+      await user.click(button);
+
+      expect(mockOnChange).toHaveBeenCalledWith("");
     });
   });
 });

@@ -150,6 +150,16 @@ export const fillRunSettings = async (page: Page, isWeb: boolean): Promise<void>
   const phyloDataFolderButton = await getPhyloDataFolderButton(page);
   if (!isWeb) {
     await phyloDataFolderButton.click();
+
+    // Expect tooltip on phylo folder clear button
+    const tooltipTrigger = page
+      .locator("#phylo-data-folder-path-field-container")
+      .locator("button[data-slot='tooltip-trigger']");
+    await tooltipTrigger.hover();
+    expect(
+      await page.locator("div[data-bits-floating-content-wrapper]"),
+    ).toHaveText(/Clear value/);
+
   } else {
     expect(phyloDataFolderButton).toHaveCount(0);
   }
