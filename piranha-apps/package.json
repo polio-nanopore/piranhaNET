@@ -13,7 +13,7 @@
     "lint": "eslint --cache .",
     "lint:fix": "eslint --fix .",
     "check": "npm run check:node && npm run check:web",
-    "check:node": "tsc --noEmit -p tsconfig.node.json --composite false",
+    "check:node": "tsc --noEmit -p tsconfig.node.json",
     "check:web": "svelte-check --tsconfig ./tsconfig.web.json",
     "start-electron": "electron-vite preview",
     "start-web": "vite preview --config web.vite.config.ts",

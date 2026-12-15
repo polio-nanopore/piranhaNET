@@ -2,14 +2,11 @@ import { describe, expect, test, vi } from "vitest";
 import { PiranhaWebProvider } from "$lib/piranhaProvider/piranhaWebProvider.svelte.js";
 import zipFiles from "$lib/zipFiles";
 
-vi.mock(
-  "../../../../src/lib/zipFiles",
-  () => ({
-    default: vi
-      .fn()
-      .mockResolvedValue(new Blob(["test zip"], { type: "application/zip" })),
-  })
-);
+vi.mock("../../../../src/lib/zipFiles", () => ({
+  default: vi
+    .fn()
+    .mockResolvedValue(new Blob(["test zip"], { type: "application/zip" })),
+}));
 
 const testOptions = {
   runName: "Test Name",
@@ -97,9 +94,7 @@ describe("piranhaWebProvider", () => {
     const formData = options!.body as FormData;
     const samplesFile = formData.get("samplesFile") as File;
     expect(samplesFile.name).toBe("samples.csv");
-    expect(await samplesFile.text()).toBe(
-      "test samples content",
-    );
+    expect(await samplesFile.text()).toBe("test samples content");
     const minknowZip = formData.get("minknowZip") as File;
     expect(minknowZip.type).toBe("application/zip");
     expect(await minknowZip.text()).toBe("test zip");

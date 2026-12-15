@@ -6,7 +6,8 @@
     "piranha-electron/src/preload/**/*",
     "piranha-electron/tests/**/*",
     "piranha-web/tests/**/*",
-    "shared/**/*"
+    "shared/**/*",
+    "svelte-app/src/shared"
   ],
   "compilerOptions": {
     "strict": true,

@@ -1,4 +1,12 @@
-import { describe, expect, test, beforeEach, beforeAll, vi, type Mock} from "vitest";
+import {
+  describe,
+  expect,
+  test,
+  beforeEach,
+  beforeAll,
+  vi,
+  type Mock,
+} from "vitest";
 import userEvent from "@testing-library/user-event";
 import { render, waitFor } from "@testing-library/svelte";
 import { validateSamplesFile } from "$lib/validation";
@@ -22,10 +30,13 @@ import {
   initialiseStore,
   isWeb,
 } from "../../../../src/lib/store.svelte.js";
-import { PiranhaProtocol, type PiranhaSettingsElectron} from "../../../../src/types";
-import {BasePiranhaProvider} from "$lib/piranhaProvider/basePiranhaProvider.svelte";
-import {PiranhaWebProvider} from "$lib/piranhaProvider/piranhaWebProvider.svelte";
-import {PiranhaElectronProvider} from "$lib/piranhaProvider/piranhaElectronProvider.svelte";
+import {
+  PiranhaProtocol,
+  type PiranhaSettingsElectron,
+} from "../../../../src/types";
+import { BasePiranhaProvider } from "$lib/piranhaProvider/basePiranhaProvider.svelte";
+import { PiranhaWebProvider } from "$lib/piranhaProvider/piranhaWebProvider.svelte";
+import { PiranhaElectronProvider } from "$lib/piranhaProvider/piranhaElectronProvider.svelte";
 
 vi.mock("../../../../src/lib/validation", () => ({
   validateSamplesFile: vi.fn(),
@@ -152,7 +163,10 @@ describe("RunParameters", () => {
     // Press Run button - should see errors
     await user.click(screen.getByTestId("run"));
     expect(screen.getAllByText(/Required value/).length).toBe(3);
-    expect((piranhaProvider as PiranhaElectronProvider | PiranhaWebProvider).runPiranha).not.toHaveBeenCalled();
+    expect(
+      (piranhaProvider as PiranhaElectronProvider | PiranhaWebProvider)
+        .runPiranha,
+    ).not.toHaveBeenCalled();
   };
 
   const mockShowFileDialog = (): void => {
@@ -200,7 +214,9 @@ describe("RunParameters", () => {
       }));
 
       mockShowFileDialog();
-      (electronProvider.readTextFile as Mock).mockImplementation(() => "test content");
+      (electronProvider.readTextFile as Mock).mockImplementation(
+        () => "test content",
+      );
 
       render(RunRelatedComponentInTestContext, {
         props: { componentName: "RunParameters" },
@@ -244,15 +260,21 @@ describe("RunParameters", () => {
       render(RunRelatedComponentInTestContext, {
         props: { componentName: "RunParameters" },
       });
-      expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("store name");
+      expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe(
+        "store name",
+      );
       expect(screen.getByTestId("samples-file-field-value")).toHaveTextContent(
         "/store/samples.csv",
       );
       expect(
         screen.getByTestId("minknow-folder-field-value"),
       ).toHaveTextContent("/store/MinKnow");
-      expect((screen.getByLabelText("Notes") as HTMLInputElement).value).toBe("store notes");
-      expect((screen.getByLabelText("Analysis threads") as HTMLInputElement).value).toBe("11");
+      expect((screen.getByLabelText("Notes") as HTMLInputElement).value).toBe(
+        "store notes",
+      );
+      expect(
+        (screen.getByLabelText("Analysis threads") as HTMLInputElement).value,
+      ).toBe("11");
     });
 
     test("Shows error if analysis threads value is too low, too high or not an integer", async () => {
@@ -312,9 +334,9 @@ describe("RunParameters", () => {
       await user.click(screen.getByLabelText("Samples file"));
       await user.click(screen.getByTestId("run"));
 
-      expect((piranhaProvider as PiranhaElectronProvider).readTextFile).toHaveBeenCalledWith(
-        "/test/samples.csv",
-      );
+      expect(
+        (piranhaProvider as PiranhaElectronProvider).readTextFile,
+      ).toHaveBeenCalledWith("/test/samples.csv");
       expect(screen.getByTestId("samples-file-field-error")).toHaveTextContent(
         /Unable to read samples file: Unreadable test file/,
       );
@@ -330,7 +352,9 @@ describe("RunParameters", () => {
       mockShowFileDialog();
 
       const electronProvider = piranhaProvider as PiranhaElectronProvider;
-      (electronProvider.readTextFile as Mock).mockImplementation(() => "test content");
+      (electronProvider.readTextFile as Mock).mockImplementation(
+        () => "test content",
+      );
 
       renderInI18nTestContext(RunRelatedComponentInTestContext, {
         props: { componentName: "RunParameters" },
@@ -387,7 +411,9 @@ describe("RunParameters", () => {
       const samplesFile = new File(["test content"], "samples.csv", {
         type: "text/plain",
       });
-      mockChangeEventOnHTMLInputClick(samplesInput as HTMLInputElement, [samplesFile]);
+      mockChangeEventOnHTMLInputClick(samplesInput as HTMLInputElement, [
+        samplesFile,
+      ]);
 
       const minknowFolderInput = screen.getByTestId(
         "folder-input-MinKnow folder",
@@ -402,7 +428,10 @@ describe("RunParameters", () => {
           value: `testFolder/${f.name}`,
         });
       });
-      mockChangeEventOnHTMLInputClick(minknowFolderInput as HTMLInputElement, minknowFileList);
+      mockChangeEventOnHTMLInputClick(
+        minknowFolderInput as HTMLInputElement,
+        minknowFileList,
+      );
 
       await user.type(screen.getByLabelText("Name"), "test name");
       await user.click(screen.getByLabelText("Samples file"));
@@ -410,7 +439,9 @@ describe("RunParameters", () => {
       await user.type(screen.getByLabelText("Notes"), "test notes");
       await user.click(screen.getByTestId("run"));
 
-      expect((piranhaProvider as PiranhaWebProvider).runPiranha).toHaveBeenCalledOnce();
+      expect(
+        (piranhaProvider as PiranhaWebProvider).runPiranha,
+      ).toHaveBeenCalledOnce();
       const expectedOptions = {
         runName: "test name",
         notes: "test notes",
@@ -426,11 +457,9 @@ describe("RunParameters", () => {
       };
 
       expect(validateSamplesFile).toHaveBeenCalledWith("test content", true);
-      expect((piranhaProvider as PiranhaWebProvider).runPiranha).toHaveBeenCalledWith(
-        expectedOptions,
-        samplesFile,
-        minknowFileList,
-      );
+      expect(
+        (piranhaProvider as PiranhaWebProvider).runPiranha,
+      ).toHaveBeenCalledWith(expectedOptions, samplesFile, minknowFileList);
     });
 
     test("displays error when sample file cannot be read for validation", async () => {
@@ -446,7 +475,9 @@ describe("RunParameters", () => {
       vi.spyOn(samplesFile, "text").mockImplementation(() => {
         throw new Error("cannot read text");
       });
-      mockChangeEventOnHTMLInputClick(samplesInput as HTMLInputElement, [samplesFile]);
+      mockChangeEventOnHTMLInputClick(samplesInput as HTMLInputElement, [
+        samplesFile,
+      ]);
       await user.click(screen.getByLabelText("Samples file"));
       await user.click(screen.getByTestId("run"));
 
@@ -470,7 +501,9 @@ describe("RunParameters", () => {
       const samplesFile = new File(["test content"], "samples.csv", {
         type: "text/plain",
       });
-      mockChangeEventOnHTMLInputClick(samplesInput as HTMLInputElement, [samplesFile]);
+      mockChangeEventOnHTMLInputClick(samplesInput as HTMLInputElement, [
+        samplesFile,
+      ]);
       await user.click(screen.getByLabelText("Samples file"));
       await user.click(screen.getByTestId("run"));
       expect(screen.getByTestId("samples-file-field-error")).toHaveTextContent(

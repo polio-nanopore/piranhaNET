@@ -34,7 +34,7 @@ describe("FormField", () => {
 
   test("renders help", async () => {
     const { container } = render(TestFormField, {
-      props: { help: "test help" } as any
+      props: { help: "test help" } as any,
     });
     expect(screen.queryByRole("button")).not.toBeNull();
     expect(container.querySelector("svg")).toBeVisible();

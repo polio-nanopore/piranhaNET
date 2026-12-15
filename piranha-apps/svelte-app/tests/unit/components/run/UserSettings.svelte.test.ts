@@ -11,7 +11,7 @@ import {
 import userEvent from "@testing-library/user-event/dist/cjs/index.js";
 import { render, screen } from "@testing-library/svelte";
 import { persistentSettingsStore } from "$lib/persistentSettingsStore";
-import {type PiranhaSettingsElectron} from "../../../../src/types";
+import { type PiranhaSettingsElectron } from "../../../../src/types";
 
 describe("UserSettings", () => {
   beforeEach(() => {
@@ -20,11 +20,17 @@ describe("UserSettings", () => {
 
   const testRendersCommonFieldsAsExpected = async (): Promise<void> => {
     await expectTranslations(
-      (text) => expect((screen.getByLabelText(text) as HTMLInputElement).value).toBe("Test User"),
+      (text) =>
+        expect((screen.getByLabelText(text) as HTMLInputElement).value).toBe(
+          "Test User",
+        ),
       { en: /User name/, fr: /Nom d'utilisateur/, pt: /Nome de utilizador/ },
     );
     await expectTranslations(
-      (text) => expect((screen.getByLabelText(text) as HTMLInputElement).value).toBe("Test Inst"),
+      (text) =>
+        expect((screen.getByLabelText(text) as HTMLInputElement).value).toBe(
+          "Test Inst",
+        ),
       { en: /Institute/, fr: /Institut/, pt: /Instituto/ },
     );
   };
@@ -119,7 +125,9 @@ describe("UserSettings", () => {
       });
 
       await user.click(screen.getByLabelText("Output folder"));
-      expect((settings as PiranhaSettingsElectron).outputFolderPath).toBe("/newOut");
+      expect((settings as PiranhaSettingsElectron).outputFolderPath).toBe(
+        "/newOut",
+      );
       expect(onchange).toHaveBeenCalledTimes(19);
       expect(
         persistentSettingsStore.saveUserSettingsElectron,

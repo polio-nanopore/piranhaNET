@@ -1,10 +1,8 @@
 import { vi } from "vitest";
-import {
-  initialisePiranhaProvider,
-} from "../../src/lib/piranhaProvider/piranhaProvider.svelte.js";
-import type {PiranhaError} from "../../src/lib/piranhaProvider/basePiranhaProvider.svelte"
-import {PiranhaWebProvider} from "../../src/lib/piranhaProvider/piranhaWebProvider.svelte";
-import {PiranhaElectronProvider} from "../../src/lib/piranhaProvider/piranhaElectronProvider.svelte";
+import { initialisePiranhaProvider } from "../../src/lib/piranhaProvider/piranhaProvider.svelte.js";
+import type { PiranhaError } from "../../src/lib/piranhaProvider/basePiranhaProvider.svelte";
+import { PiranhaWebProvider } from "../../src/lib/piranhaProvider/piranhaWebProvider.svelte";
+import { PiranhaElectronProvider } from "../../src/lib/piranhaProvider/piranhaElectronProvider.svelte";
 
 export interface ProviderMock {
   initialized: boolean;
@@ -13,7 +11,7 @@ export interface ProviderMock {
   running: boolean;
   runSucceeded: boolean;
   cancelling: boolean;
-  apiVersions: {piranha: string, api: string};
+  apiVersions: { piranha: string; api: string };
   downloadError: PiranhaError | null;
 }
 
@@ -56,7 +54,7 @@ export const mockPiranhaProvider = async (
   const apiVersions = values.apiVersions || defaultProviderMock.apiVersions;
 
   const { piranhaProvider } =
-    await import("$lib/piranhaProvider/piranhaProvider.svelte") as any;
+    (await import("$lib/piranhaProvider/piranhaProvider.svelte")) as any;
 
   const spyOnProviderProp = (propName: string, value: unknown): void => {
     if (propName in piranhaProvider) {
@@ -65,7 +63,10 @@ export const mockPiranhaProvider = async (
       );
     }
   };
-  const spyOnProviderMethod = (methodName: string, implementation?: (...args: any[]) => void): void => {
+  const spyOnProviderMethod = (
+    methodName: string,
+    implementation?: (...args: any[]) => void,
+  ): void => {
     if (!implementation) {
       implementation = () => {};
     }

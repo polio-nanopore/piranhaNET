@@ -1,10 +1,10 @@
 import { describe, expect, test, beforeEach, beforeAll, vi } from "vitest";
 import RunRelatedComponentInTestContext from "./RunRelatedComponentInTestContext.svelte";
 import { screen, render, within, fireEvent } from "@testing-library/svelte";
-import {PiranhaOrientation,
-  PiranhaProtocol} from "../../../../src/types";
+import { PiranhaOrientation, PiranhaProtocol } from "../../../../src/types";
 import type {
-  PiranhaSettingsElectron, PiranhaSettingsWeb,
+  PiranhaSettingsElectron,
+  PiranhaSettingsWeb,
 } from "../../../../src/types";
 import userEvent from "@testing-library/user-event/dist/cjs/index.js";
 import { initialiseStore, settings } from "$lib/store.svelte.js";
@@ -13,7 +13,8 @@ import {
   mockPersistentSettingsStore,
   renderInI18nTestContext,
   ERROR_CLASS,
-  expectNoErrors, type Translations,
+  expectNoErrors,
+  type Translations,
 } from "../../utils";
 import { persistentSettingsStore } from "$lib/persistentSettingsStore";
 import { i18n } from "$lib/i18n.svelte";
@@ -102,7 +103,7 @@ describe("Settings", () => {
       const expectFieldInSection = async (
         section: SectionName,
         sectionFn: () => HTMLElement,
-        translations: Translations
+        translations: Translations,
       ): Promise<void> => {
         await expectTranslations((text) => {
           if (expectedSections.includes(section)) {
@@ -187,12 +188,18 @@ describe("Settings", () => {
     await expectOpenSections([]);
   });
 
-  const testExpectedRunSettings = async (container: HTMLElement): Promise<void> => {
+  const testExpectedRunSettings = async (
+    container: HTMLElement,
+  ): Promise<void> => {
     expect(container.querySelector("#protocol-field")).toHaveTextContent(
       "stool",
     );
-    expect((screen.getByLabelText("Positive control") as HTMLInputElement).value).toBe("pos");
-    expect((screen.getByLabelText("Negative control") as HTMLInputElement).value).toBe("neg");
+    expect(
+      (screen.getByLabelText("Positive control") as HTMLInputElement).value,
+    ).toBe("pos");
+    expect(
+      (screen.getByLabelText("Negative control") as HTMLInputElement).value,
+    ).toBe("neg");
   };
 
   describe("electron mode", () => {
@@ -230,8 +237,12 @@ describe("Settings", () => {
 
       // Open User Settings accordion item
       await user.click(screen.getByTestId("userSettings"));
-      expect((screen.getByLabelText("User name") as HTMLInputElement).value).toBe("testUser");
-      expect((screen.getByLabelText("Institute") as HTMLInputElement).value).toBe("testInst");
+      expect(
+        (screen.getByLabelText("User name") as HTMLInputElement).value,
+      ).toBe("testUser");
+      expect(
+        (screen.getByLabelText("Institute") as HTMLInputElement).value,
+      ).toBe("testInst");
       expect(screen.getByTestId("output-folder-field-value")).toHaveTextContent(
         "/test",
       );
@@ -245,7 +256,9 @@ describe("Settings", () => {
       expect(container.querySelector("#orientation-field")).toHaveTextContent(
         "horizontal",
       );
-      expect((screen.getByLabelText("Output prefix") as HTMLInputElement).value).toBe("op");
+      expect(
+        (screen.getByLabelText("Output prefix") as HTMLInputElement).value,
+      ).toBe("op");
       expect(screen.getByLabelText("Overwrite output")).toHaveAttribute(
         "data-state",
         "unchecked",
@@ -483,8 +496,12 @@ describe("Settings", () => {
 
       // Open User Settings accordion item
       await user.click(screen.getByTestId("userSettings"));
-      expect((screen.getByLabelText("User name") as HTMLInputElement).value).toBe("testUser");
-      expect((screen.getByLabelText("Institute") as HTMLInputElement).value).toBe("testInst");
+      expect(
+        (screen.getByLabelText("User name") as HTMLInputElement).value,
+      ).toBe("testUser");
+      expect(
+        (screen.getByLabelText("Institute") as HTMLInputElement).value,
+      ).toBe("testInst");
       expect(screen.queryByTestId("output-folder-field-value")).toBeNull();
 
       // Open Run Settings accordion item
@@ -496,7 +513,9 @@ describe("Settings", () => {
       expect(container.querySelector("#orientation-field")).toHaveTextContent(
         "horizontal",
       );
-      expect((screen.getByLabelText("Output prefix") as HTMLInputElement).value).toBe("op");
+      expect(
+        (screen.getByLabelText("Output prefix") as HTMLInputElement).value,
+      ).toBe("op");
       expect(screen.queryByLabelText("Overwrite output")).toBeNull();
       expect(
         screen.getByLabelText("Output intermediate files"),

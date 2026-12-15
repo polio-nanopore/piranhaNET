@@ -1,4 +1,4 @@
-import {createRawSnippet, mount, unmount } from "svelte";
+import { createRawSnippet, mount, unmount } from "svelte";
 import { expect, vi } from "vitest";
 import { i18n } from "$lib/i18n.svelte";
 import {
