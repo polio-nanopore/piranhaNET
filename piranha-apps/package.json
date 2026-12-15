@@ -19,7 +19,7 @@
     "start-web": "vite preview --config web.vite.config.ts",
     "dev-electron": "electron-vite dev -- --disable-gpu",
     "dev-web": "vite --config web.vite.config.ts",
-    "build-electron": "paraglide-js compile --project ./project.inlang --outdir svelte-app/src/paraglide && npm run typecheck && electron-vite build",
+    "build-electron": "paraglide-js compile --project ./project.inlang --outdir svelte-app/src/paraglide && npm run check && electron-vite build",
     "postinstall-electron": "electron-builder install-app-deps",
     "build-installer": "cross-env DEBUG=electron-builder electron-builder --config electron-builder.config.js",
     "build-installer:unpack": "npm run build-installer -- --dir",
