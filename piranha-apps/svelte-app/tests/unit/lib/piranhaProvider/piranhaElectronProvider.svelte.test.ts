@@ -51,7 +51,7 @@ describe("piranhaElectronProvider", () => {
 
     const end = window.api.onEnd.mock.calls[0][0];
     await end();
-    expect(sut.log).toStrictEqual([...expectedLog, "Piranha Run Finished"]);
+    expect(sut.log).toStrictEqual([...expectedLog, "Piranha run finished"]);
 
     //On end, the Provider should have set the run output subfolder, so runSucceeded should be true...
     expect(sut.runSucceeded).toBe(true);
