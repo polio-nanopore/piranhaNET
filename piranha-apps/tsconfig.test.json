@@ -1,0 +1,27 @@
+{
+  "extends": "@electron-toolkit/tsconfig/tsconfig.web.json",
+  "include": [
+    "piranha-electron/tests/**/*",
+    "svelte-app/**/*",
+    "piranha-web/tests/**/*",
+    "shared/**/*"
+  ],
+  "compilerOptions": {
+    "strict": true,
+    "composite": true,
+    "skipLibCheck": true,
+    "lib": ["ESNext"],
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "allowJs": true,
+    "noEmit": true,
+    "types": [
+      "@testing-library/jest-dom",
+      "vitest/globals"
+    ],
+    "paths": {
+      "$lib": ["./svelte-app/src/lib"],
+      "$lib/*": ["./svelte-app/src/lib/*"]
+    }
+  }
+}

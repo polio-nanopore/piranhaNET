@@ -9,12 +9,12 @@ import {
   expectNoErrorFor,
 } from "../../utils";
 import { render, screen } from "@testing-library/svelte";
-import userEvent from "@testing-library/user-event/dist/cjs/index.js";
+import {userEvent, type UserEvent} from "@testing-library/user-event";
 import { initialiseStore, settings } from "$lib/store.svelte.js";
 import {PiranhaSettingsElectron} from "../../../../src/types";
 
 describe("Welcome", () => {
-  let user;
+  let user: UserEvent;
   beforeEach(() => {
     i18n.lang = "en";
     user = userEvent.setup();

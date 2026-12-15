@@ -9,6 +9,7 @@ import { initialiseStore } from "$lib/store.svelte";
 import {PiranhaWebProvider} from "$lib/piranhaProvider/piranhaWebProvider.svelte";
 import {PiranhaElectronProvider} from "$lib/piranhaProvider/piranhaElectronProvider.svelte";
 import {PiranhaSettingsElectron} from "../../../../src/types";
+import {BasePiranhaProvider} from "$lib/piranhaProvider/basePiranhaProvider.svelte";
 
 describe("RunProgress", () => {
   const user = userEvent.setup();
@@ -63,7 +64,7 @@ describe("RunProgress", () => {
     expect(screen.queryByTestId("run-progress-check")).toBeNull();
   };
 
-  const testNewRunClearsLog = async (piranhaProvider): Promise<void> => {
+  const testNewRunClearsLog = async (piranhaProvider: BasePiranhaProvider): Promise<void> => {
     renderInI18nTestContext(RunProgress);
     await expectTranslations(
       (text) => {

@@ -1,11 +1,11 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
-import userEvent from "@testing-library/user-event";
+import {userEvent, type UserEvent} from "@testing-library/user-event";
 import { describe, expect, test, beforeEach } from "vitest";
 import { i18n } from "$lib/i18n.svelte";
 import NavComponentInTestContext from "./NavComponentInTestContext.svelte";
 
 describe("LanguageSelect", () => {
-  let user;
+  let user: UserEvent;
   beforeEach(() => {
     user = userEvent.setup();
     i18n.lang = "en";

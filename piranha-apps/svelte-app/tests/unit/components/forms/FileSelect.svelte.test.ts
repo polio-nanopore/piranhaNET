@@ -1,6 +1,6 @@
 import { describe, expect, test, beforeEach, vi, Mock} from "vitest";
 import { screen } from "@testing-library/svelte";
-import userEvent from "@testing-library/user-event";
+import {userEvent, type UserEvent } from "@testing-library/user-event";
 import {
   expectTranslations,
   renderInI18nTestContext,
@@ -31,7 +31,7 @@ const expectChooseFileTranslations = async (): Promise<void> => {
 };
 
 describe("FileSelect", () => {
-  let user;
+  let user: UserEvent;
   beforeEach(() => {
     user = userEvent.setup();
   });
@@ -203,7 +203,7 @@ describe("FileSelect", () => {
       const mockOnChange = vi.fn();
       renderFolderSelect(mockOnChange);
       const input = screen.getByTestId("folder-input-test");
-      const fakeFileList = [];
+      const fakeFileList: File[] = [];
       mockChangeEventOnHTMLInputClick(input as HTMLInputElement, fakeFileList);
       const button = screen.getByRole("button");
       await user.click(button);

@@ -26,7 +26,7 @@ class I18n {
   }
 
   get allLanguages(): string[] {
-    return locales;
+    return [...locales] as string[];
   }
 }
 

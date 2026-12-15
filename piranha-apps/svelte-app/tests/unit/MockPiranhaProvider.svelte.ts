@@ -65,7 +65,7 @@ export const mockPiranhaProvider = async (
       );
     }
   };
-  const spyOnProviderMethod = (methodName: string, implementation?: (...args) => void): void => {
+  const spyOnProviderMethod = (methodName: string, implementation?: (...args: any[]) => void): void => {
     if (!implementation) {
       implementation = () => {};
     }

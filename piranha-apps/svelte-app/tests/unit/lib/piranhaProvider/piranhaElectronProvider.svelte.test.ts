@@ -15,7 +15,7 @@ const windowAPI = {
 };
 
 describe("piranhaElectronProvider", () => {
-  let sut;
+  let sut: PiranhaElectronProvider;
   beforeEach(() => {
     i18n.lang = "en";
     (window as any).api = windowAPI;

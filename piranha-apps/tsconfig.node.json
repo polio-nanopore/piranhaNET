@@ -1,20 +1,15 @@
 {
   "extends": "@electron-toolkit/tsconfig/tsconfig.node.json",
-  "include": ["electron.vite.config.*",
+  "include": [
+    "electron.vite.config.*",
     "piranha-electron/src/main/**/*",
-    "piranha-electron/tests/**/*",
     "piranha-electron/src/preload/**/*",
-    "svelte-app/**/*",
-    "piranha-web/tests/**/*",
-    "shared/**/*"
   ],
   "compilerOptions": {
     "strict": true,
     "composite": true,
     "types": [
-      "@testing-library/jest-dom",
       "electron-vite/node",
-      "vitest/globals"
     ],
     "paths": {
       "$lib": ["./svelte-app/src/lib"],

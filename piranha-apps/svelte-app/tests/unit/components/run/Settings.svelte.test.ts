@@ -13,7 +13,7 @@ import {
   mockPersistentSettingsStore,
   renderInI18nTestContext,
   ERROR_CLASS,
-  expectNoErrors,
+  expectNoErrors, Translations,
 } from "../../utils";
 import { persistentSettingsStore } from "$lib/persistentSettingsStore";
 import { i18n } from "$lib/i18n.svelte";
@@ -100,9 +100,9 @@ describe("Settings", () => {
 
       // Check for a single expected field in each section (or not, if not expected to be open)
       const expectFieldInSection = async (
-        section,
-        sectionFn,
-        translations,
+        section: SectionName,
+        sectionFn: () => HTMLElement,
+        translations: Translations
       ): Promise<void> => {
         await expectTranslations((text) => {
           if (expectedSections.includes(section)) {
@@ -149,7 +149,8 @@ describe("Settings", () => {
         const foundErrorEls = [] as HTMLElement[];
         const allErrors = sectionEl.querySelectorAll(`.${ERROR_CLASS}`);
         if (Object.keys(expectedErrors).includes(section)) {
-          for (const error of expectedErrors[section]) {
+          const errors = expectedErrors[section as SectionName]!;
+          for (const error of errors) {
             // Expect that for each expected field name in error, you'll find a label which has the error class
             const label = within(sectionEl).getByTestId(
               `${error.fieldName}-label`,
@@ -186,7 +187,7 @@ describe("Settings", () => {
     await expectOpenSections([]);
   });
 
-  const testExpectedRunSettings = async (container): Promise<void> => {
+  const testExpectedRunSettings = async (container: HTMLElement): Promise<void> => {
     expect(container.querySelector("#protocol-field")).toHaveTextContent(
       "stool",
     );
@@ -200,8 +201,8 @@ describe("Settings", () => {
     });
 
     beforeEach(() => {
-      Object.keys(defaultElectronSettings).forEach((key) => {
-        settings[key] = defaultElectronSettings[key];
+      Object.entries(defaultElectronSettings).forEach(([key, value]) => {
+        (settings as any)[key] = value;
       });
     });
 
@@ -301,7 +302,7 @@ describe("Settings", () => {
 
     test("renders with expected errors when there are errors in settings", async () => {
       const errors = testErrors();
-      const expectedErrors = {
+      const expectedErrors: Partial<Record<SectionName, ExpectedError[]>> = {
         userSettings: [
           {
             fieldName: "institute-field",
@@ -466,8 +467,8 @@ describe("Settings", () => {
     });
 
     beforeEach(() => {
-      Object.keys(defaultWebSettings).forEach((key) => {
-        settings[key] = defaultWebSettings[key];
+      Object.entries(defaultWebSettings).forEach(([key, value]) => {
+        (settings as any)[key] = value;
       });
     });
 

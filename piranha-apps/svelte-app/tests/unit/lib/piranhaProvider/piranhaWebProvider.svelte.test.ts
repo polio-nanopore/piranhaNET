@@ -222,7 +222,7 @@ describe("piranhaWebProvider", () => {
     });
   });
 
-  const prepSutForDownload = (sut): void => {
+  const prepSutForDownload = (sut: PiranhaWebProvider): void => {
     // Fake the prerequisites for the sut to attempt download
     sut["_runId"] = "testrun-123";
     sut.log.push("Piranha run completed with exit code 0");

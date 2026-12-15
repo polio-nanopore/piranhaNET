@@ -12,19 +12,19 @@ const testDataDir = path.join(
   "multiple_samples",
 );
 
-const setSampleFileInput = async (page): Promise<void> => {
+const setSampleFileInput = async (page: Page): Promise<void> => {
   await page
     .getByTestId("file-input-Samples file")
     .setInputFiles(path.join(testDataDir, "samples.csv"));
 };
 
-const setMinknowFolderInput = async (page): Promise<void> => {
+const setMinknowFolderInput = async (page: Page): Promise<void> => {
   await page
     .getByTestId("folder-input-MinKnow folder")
     .setInputFiles(path.join(testDataDir, "minknow"));
 };
 
-const prepareFileInputs = async (page): Promise<void> => {
+const prepareFileInputs = async (page: Page): Promise<void> => {
   await setSampleFileInput(page);
   await setMinknowFolderInput(page);
 };
@@ -32,7 +32,7 @@ const prepareFileInputs = async (page): Promise<void> => {
 const getDownloadOutputButton = async (win: Page): Promise<Locator> =>
   await win.getByRole("button", { name: /Download output zip/ });
 
-const relaunchApp = async (page): Promise<void> => {
+const relaunchApp = async (page: Page): Promise<Page> => {
   await page.reload();
   return page;
 };
