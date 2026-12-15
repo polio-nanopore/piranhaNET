@@ -22,6 +22,7 @@
     userSettingsFormSchemaElectron,
   } from "./RunFormSchema";
   import UserSettings from "./UserSettings.svelte";
+  import type { ZodRawShape } from "zod";
 
   const RUN_SETTINGS_SECTION = "runSettings";
   const PIRANHA_OUTPUT_SETTINGS_SECTION = "piranhaOutputSettings";
@@ -35,7 +36,10 @@
     runSettingsUninitialised ? [RUN_SETTINGS_SECTION] : [],
   );
 
-  const sectionNameIfErrors = (sectionSchema, sectionName): string | null =>
+  const sectionNameIfErrors = (
+    sectionSchema: ZodRawShape,
+    sectionName: string,
+  ): string | null =>
     Object.keys(sectionSchema).some((key) => Object.keys(errors).includes(key))
       ? sectionName
       : null;

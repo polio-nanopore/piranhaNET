@@ -1,9 +1,13 @@
-import { BasePiranhaProvider } from "./basePiranhaProvider.svelte.js";
+import {
+  BasePiranhaProvider,
+  type MessageKey,
+} from "./basePiranhaProvider.svelte.js";
 import type {
   PiranhaElectronWindowAPI,
   PiranhaRunOptionsElectron,
 } from "../../shared/types";
 import { m } from "../../paraglide/messages";
+import type { SimpleTranslation } from "../../types";
 
 export class PiranhaElectronProvider extends BasePiranhaProvider {
   private _initialized = $state(false);
@@ -32,8 +36,9 @@ export class PiranhaElectronProvider extends BasePiranhaProvider {
       this._running = false;
     });
     this._windowAPI?.onError((messageKey, detail) => {
-      this._error = { messageKey, detail };
-      this.addToLog(`${m[messageKey]()}: ${detail}`, true);
+      const key = messageKey as MessageKey;
+      this._error = { messageKey: key, detail };
+      this.addToLog(`${(m[key] as SimpleTranslation)()}: ${detail}`, true);
     });
     this._windowAPI?.onRunCancelled(() => {
       this._cancelling = false;

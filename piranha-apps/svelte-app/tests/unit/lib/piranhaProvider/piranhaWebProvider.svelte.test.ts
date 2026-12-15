@@ -111,7 +111,7 @@ describe("piranhaWebProvider", () => {
   test("clears run", () => {
     const sut = new PiranhaWebProvider("http://test");
     sut["_runId"] = "testrun-123";
-    sut["_error"] = { messageKey: "testKey", detail: "test detail" };
+    sut["_error"] = { messageKey: "runError", detail: "test detail" };
     sut.log.push("testmessage");
 
     sut.clearRun();

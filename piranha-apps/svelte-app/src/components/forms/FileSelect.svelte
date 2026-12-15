@@ -27,7 +27,7 @@
     fileListValue?: FileList | null;
   } = $props();
 
-  let fileInput;
+  let fileInput: HTMLInputElement;
 
   const showElectronDialog = async (): Promise<void> => {
     const selected = await (
@@ -52,8 +52,8 @@
     }
   };
 
-  const onWebDialogChange = (e): void => {
-    fileListValue = e.target.files;
+  const onWebDialogChange = (e: Event): void => {
+    fileListValue = (e.target as HTMLInputElement).files;
     // convert list to string value for form validation and user feedback.
     if (fileListValue?.length) {
       if (selectFolder) {

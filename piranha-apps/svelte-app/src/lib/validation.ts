@@ -16,8 +16,8 @@ const barcodeRegex = /^barcode\d{2}$/;
 const requiredColumns = ["sample", "barcode"];
 
 const validateCharsInColumns = (
-  row,
-  columnsToCheck,
+  row: Record<string, string>,
+  columnsToCheck: string[],
 ): ValidationResult | null => {
   for (const col of columnsToCheck) {
     const value = row[col];

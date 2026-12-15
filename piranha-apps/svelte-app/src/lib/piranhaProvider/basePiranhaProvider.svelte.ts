@@ -1,5 +1,9 @@
+import { m } from "../../paraglide/messages";
+
+export type MessageKey = keyof typeof m;
+
 export interface PiranhaError {
-  messageKey: string;
+  messageKey: MessageKey;
   detail: string;
 }
 

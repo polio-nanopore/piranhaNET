@@ -60,7 +60,7 @@
       // Validate file text
       if (!error) {
         const validateResult = validateSamplesFile(
-          samplesFileText,
+          samplesFileText!,
           (settings as PiranhaSettingsCommon).allMetadataToHeader,
         );
         if (!validateResult.success) {

@@ -108,3 +108,5 @@ export const createPiranhaRunOptionsWeb = (
     lang,
   };
 };
+
+export type SimpleTranslation = () => string;

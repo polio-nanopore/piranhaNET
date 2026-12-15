@@ -9,6 +9,9 @@
     "piranha-web/src/**/*"
   ],
   "compilerOptions": {
+    "allowJs": true,
+    "noEmit": true,
+    "noImplicitAny": true,
     "verbatimModuleSyntax": true,
     "useDefineForClassFields": true,
     "lib": ["ESNext", "DOM", "DOM.Iterable"],

@@ -99,6 +99,7 @@ export const initialiseStore = (mode: AppMode, apiUrl?: string): void => {
     ...defaultPiranhaOutputSettings,
   };
   Object.entries(modeSettings).forEach(([key, value]) => {
-    settings[key] = value;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (settings as any)[key] = value;
   });
 };
