@@ -8,7 +8,7 @@ import { mockPiranhaProvider } from "../../MockPiranhaProvider.svelte";
 import { initialiseStore } from "$lib/store.svelte";
 import {PiranhaWebProvider} from "$lib/piranhaProvider/piranhaWebProvider.svelte";
 import {PiranhaElectronProvider} from "$lib/piranhaProvider/piranhaElectronProvider.svelte";
-import {PiranhaSettingsElectron} from "../../../../src/types";
+import {type PiranhaSettingsElectron} from "../../../../src/types";
 import {BasePiranhaProvider} from "$lib/piranhaProvider/basePiranhaProvider.svelte";
 
 describe("RunProgress", () => {

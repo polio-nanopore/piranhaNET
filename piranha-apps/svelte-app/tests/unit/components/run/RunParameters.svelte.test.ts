@@ -1,4 +1,4 @@
-import { describe, expect, test, beforeEach, beforeAll, vi, Mock} from "vitest";
+import { describe, expect, test, beforeEach, beforeAll, vi, type Mock} from "vitest";
 import userEvent from "@testing-library/user-event";
 import { render, waitFor } from "@testing-library/svelte";
 import { validateSamplesFile } from "$lib/validation";
@@ -22,7 +22,7 @@ import {
   initialiseStore,
   isWeb,
 } from "../../../../src/lib/store.svelte.js";
-import { PiranhaProtocol, PiranhaSettingsElectron} from "../../../../src/types";
+import { PiranhaProtocol, type PiranhaSettingsElectron} from "../../../../src/types";
 import {BasePiranhaProvider} from "$lib/piranhaProvider/basePiranhaProvider.svelte";
 import {PiranhaWebProvider} from "$lib/piranhaProvider/piranhaWebProvider.svelte";
 import {PiranhaElectronProvider} from "$lib/piranhaProvider/piranhaElectronProvider.svelte";

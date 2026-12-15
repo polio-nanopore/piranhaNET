@@ -10,7 +10,7 @@ import {
 import I18nTestContext from "./components/I18nTestContext.svelte";
 import { persistentSettingsStore } from "../../src/lib/persistentSettingsStore";
 import { settings } from "$lib/store.svelte";
-import { RunSettings, UserSettingsElectron } from "../../src/types";
+import type { RunSettings, UserSettingsElectron } from "../../src/types";
 
 export interface PersistentSettingsStoreMock {
   runSettings: RunSettings | null;

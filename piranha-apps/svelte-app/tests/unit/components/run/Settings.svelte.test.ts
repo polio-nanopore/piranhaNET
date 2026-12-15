@@ -1,9 +1,9 @@
 import { describe, expect, test, beforeEach, beforeAll, vi } from "vitest";
 import RunRelatedComponentInTestContext from "./RunRelatedComponentInTestContext.svelte";
 import { screen, render, within, fireEvent } from "@testing-library/svelte";
-import {
-  PiranhaOrientation,
-  PiranhaProtocol,
+import {PiranhaOrientation,
+  PiranhaProtocol} from "../../../../src/types";
+import type {
   PiranhaSettingsElectron, PiranhaSettingsWeb,
 } from "../../../../src/types";
 import userEvent from "@testing-library/user-event/dist/cjs/index.js";
@@ -13,7 +13,7 @@ import {
   mockPersistentSettingsStore,
   renderInI18nTestContext,
   ERROR_CLASS,
-  expectNoErrors, Translations,
+  expectNoErrors, type Translations,
 } from "../../utils";
 import { persistentSettingsStore } from "$lib/persistentSettingsStore";
 import { i18n } from "$lib/i18n.svelte";

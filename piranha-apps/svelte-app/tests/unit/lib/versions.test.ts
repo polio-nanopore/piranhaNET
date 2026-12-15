@@ -1,5 +1,5 @@
 import { describe, test, expect } from "vitest";
-import getVersions, {ElectronVersions, WebVersions} from "$lib/versions";
+import getVersions, {type WebVersions, type ElectronVersions} from "$lib/versions";
 import { initialiseStore } from "$lib/store.svelte";
 import { mockPiranhaProvider } from "../MockPiranhaProvider.svelte";
 import pkg from "../../../../package.json";

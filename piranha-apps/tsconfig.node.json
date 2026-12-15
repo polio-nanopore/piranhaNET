@@ -4,16 +4,15 @@
     "electron.vite.config.*",
     "piranha-electron/src/main/**/*",
     "piranha-electron/src/preload/**/*",
+    "piranha-electron/tests/**/*",
+    "piranha-web/tests/**/*",
+    "shared/**/*"
   ],
   "compilerOptions": {
     "strict": true,
     "composite": true,
     "types": [
       "electron-vite/node",
-    ],
-    "paths": {
-      "$lib": ["./svelte-app/src/lib"],
-      "$lib/*": ["./svelte-app/src/lib/*"]
-    }
+    ]
   }
 }

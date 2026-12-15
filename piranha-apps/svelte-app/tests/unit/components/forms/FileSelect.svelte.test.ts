@@ -1,4 +1,4 @@
-import { describe, expect, test, beforeEach, vi, Mock} from "vitest";
+import { describe, expect, test, beforeEach, vi, type Mock} from "vitest";
 import { screen } from "@testing-library/svelte";
 import {userEvent, type UserEvent } from "@testing-library/user-event";
 import {

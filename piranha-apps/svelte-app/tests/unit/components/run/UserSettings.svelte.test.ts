@@ -11,7 +11,7 @@ import {
 import userEvent from "@testing-library/user-event/dist/cjs/index.js";
 import { render, screen } from "@testing-library/svelte";
 import { persistentSettingsStore } from "$lib/persistentSettingsStore";
-import {PiranhaSettingsElectron} from "../../../../src/types";
+import {type PiranhaSettingsElectron} from "../../../../src/types";
 
 describe("UserSettings", () => {
   beforeEach(() => {

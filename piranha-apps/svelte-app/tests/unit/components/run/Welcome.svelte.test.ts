@@ -11,7 +11,7 @@ import {
 import { render, screen } from "@testing-library/svelte";
 import {userEvent, type UserEvent} from "@testing-library/user-event";
 import { initialiseStore, settings } from "$lib/store.svelte.js";
-import {PiranhaSettingsElectron} from "../../../../src/types";
+import {type PiranhaSettingsElectron} from "../../../../src/types";
 
 describe("Welcome", () => {
   let user: UserEvent;
