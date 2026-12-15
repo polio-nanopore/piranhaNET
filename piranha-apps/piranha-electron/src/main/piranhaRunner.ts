@@ -1,6 +1,6 @@
 import * as stream from "stream";
 import type { PiranhaRunOptionsElectron } from "../../../svelte-app/src/shared/types";
-import Docker, { Container } from "dockerode";
+import Docker from "dockerode";
 import { userInfo } from "node:os";
 
 // Class for pulling piranha docker image and using it to run piranha jobs, used by Electron main process
@@ -10,7 +10,7 @@ export class PiranhaRunner {
   private readonly userName: string;
   private readonly userMapping: string | undefined;
   private docker = new Docker();
-  constructor(imageName, imageTag) {
+  constructor(imageName: string, imageTag: string) {
     this.imageRef = `${imageName}:${imageTag}`;
     const { username, uid, gid } = userInfo();
     this.userName = username;
@@ -107,7 +107,7 @@ export class PiranhaRunner {
     const containerOutputPath = "/data/run_data/output";
 
     let containerStream: undefined | stream.Duplex;
-    let container: undefined | Container;
+    let container: undefined | Docker.Container;
     try {
       container = await this.docker.createContainer({
         Image: this.imageRef,
@@ -123,11 +123,11 @@ export class PiranhaRunner {
           AutoRemove: true, // rm
         },
       });
-      containerStream = await container.attach({
+      containerStream = (await container.attach({
         stream: true,
         stdout: true,
         stderr: true,
-      });
+      })) as stream.Duplex;
       // Remove stream binary headers when switch between stdout and stderr
       container.modem.demuxStream(containerStream, outputStream, outputStream);
 
@@ -142,7 +142,7 @@ export class PiranhaRunner {
       };
 
       const doPiranhaRun = async (): Promise<void> => {
-        const result = await container.wait();
+        const result = await container!.wait();
         outputStream.end();
         if (result.StatusCode !== 0) {
           throw new Error(
