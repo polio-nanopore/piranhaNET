@@ -25,15 +25,11 @@ jobs:
           cache-dependency-path: piranha-apps/package-lock.json
       - name: Install dependencies
         run: npm ci
-      - name: Build
-        run: npm run build-web
       - name: Run API
         run: ./scripts/build-and-run-docker-dev
         working-directory: ./piranha-api
       - name: Run Web
         run: ./scripts/build-and-run-docker-dev
-      - name: Make test-results dir
-        run: mkdir -p ../test-results
       - name: Install Playwright
         run: npx playwright install
       - name: E2e test
