@@ -146,7 +146,7 @@ test("cancel button ends run and kills docker container", async () => {
   const log = await win.getByTestId("logs");
   await expect(log).toHaveText(/Run cancelled by user/, { timeout: 30_000 });
   await expect(await shared.getNewRunButton(win)).toBeEnabled();
-  await expect(await win.getByTestId("run-progress-x")).toBeVisible;
+  await expect(await win.getByTestId("run-progress-x")).toBeVisible();
 
   // Confirm docker no longer running
   expect(await piranhaIsRunning()).toBe(false);
