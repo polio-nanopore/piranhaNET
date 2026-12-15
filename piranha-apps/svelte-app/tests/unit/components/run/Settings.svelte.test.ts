@@ -179,15 +179,6 @@ describe("Settings", () => {
     );
   };
 
-  test("renders as expected when run settings have been initialised and there are no errors", async () => {
-    mockPersistentSettingsStore({ runSettings: defaultElectronSettings });
-    renderInI18nTestContext(RunRelatedComponentInTestContext, {
-      props: { componentName: "Settings", errors: {} },
-    });
-    // no accordion sections open
-    await expectOpenSections([]);
-  });
-
   const testExpectedRunSettings = async (
     container: HTMLElement,
   ): Promise<void> => {
@@ -483,6 +474,15 @@ describe("Settings", () => {
       Object.entries(defaultWebSettings).forEach(([key, value]) => {
         (settings as any)[key] = value;
       });
+    });
+
+    test("renders as expected when run settings have been initialised and there are no errors", async () => {
+      mockPersistentSettingsStore({ runSettings: defaultWebSettings });
+      renderInI18nTestContext(RunRelatedComponentInTestContext, {
+        props: { componentName: "Settings", errors: {} },
+      });
+      // no accordion sections open
+      await expectOpenSections([]);
     });
 
     test("renders expected settings values", async () => {
