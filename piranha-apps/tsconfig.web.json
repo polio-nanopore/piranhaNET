@@ -10,6 +10,7 @@
   ],
   "compilerOptions": {
     "allowJs": true,
+    "checkJs": true,
     "noEmit": true,
     "noImplicitAny": true,
     "verbatimModuleSyntax": true,

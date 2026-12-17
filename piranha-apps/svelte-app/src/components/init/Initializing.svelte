@@ -1,6 +1,6 @@
-<script>
+<script lang="ts">
   import { m } from "../../paraglide/messages";
-  import { piranhaProvider } from "$lib/piranhaProvider/piranhaProvider.svelte.ts";
+  import { piranhaProvider } from "$lib/piranhaProvider/piranhaProvider.svelte";
   import { X } from "@lucide/svelte";
   import { Spinner } from "$lib/shadcn/ui/spinner";
   import I18nMessageWithLinks from "../I18nMessageWithLinks.svelte";

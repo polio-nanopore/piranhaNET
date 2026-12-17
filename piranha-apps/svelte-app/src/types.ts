@@ -96,7 +96,7 @@ export const createPiranhaRunOptionsElectron = (
  * Combine settings and per-run parameters to make the full Piranha options required by the web API runner
  */
 export const createPiranhaRunOptionsWeb = (
-  params: PiranhaRunParametersWeb,
+  params: PiranhaRunParametersCommon,
   settings: PiranhaSettingsWeb,
   lang: string,
 ): PiranhaRunOptionsWeb => {

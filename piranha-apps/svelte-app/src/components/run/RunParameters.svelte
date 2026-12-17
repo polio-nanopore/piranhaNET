@@ -18,7 +18,6 @@
     type PiranhaSettingsElectron,
     type PiranhaSettingsWeb,
     type PiranhaSettingsCommon,
-    type PiranhaRunParametersWeb,
   } from "../../types";
   import { piranhaProvider } from "$lib/piranhaProvider/piranhaProvider.svelte";
   import FileSelect from "../forms/FileSelect.svelte";
@@ -106,7 +105,7 @@
     if (valid) {
       if (isWeb()) {
         const runOptions = createPiranhaRunOptionsWeb(
-          runParameters as PiranhaRunParametersWeb,
+          runParameters,
           settings as PiranhaSettingsWeb,
           i18n.lang,
         );

@@ -9,7 +9,7 @@
     route,
     textKey,
     router,
-  }: { route: string; textKey: string; router: RouterContext } = $props();
+  }: { route: string; textKey: MessageKey; router: RouterContext } = $props();
   const navigate = (route: string): void => {
     router.navigate(route);
   };
@@ -25,6 +25,6 @@
     data-testid={`nav-${textKey}`}
     onSelect={() => navigate(route)}
   >
-    {(m[textKey as MessageKey] as SimpleTranslation)()}
+    {(m[textKey] as SimpleTranslation)()}
   </NavigationMenu.Link>
 </NavigationMenu.Item>

@@ -5,11 +5,7 @@
   import { Input } from "$lib/shadcn/ui/input";
   import { appState, settings, isWeb } from "$lib/store.svelte";
   import { persistentSettingsStore } from "$lib/persistentSettingsStore";
-  import type {
-    UserSettingsCommon,
-    UserSettingsWeb,
-    UserSettingsElectron,
-  } from "../../types";
+  import type { UserSettingsWeb, UserSettingsElectron } from "../../types";
 
   const { errors, onchange } = $props();
 
@@ -33,7 +29,7 @@
 >
   <Input
     id="user-name-field"
-    bind:value={(settings as UserSettingsCommon).userName}
+    bind:value={settings.userName}
     oninput={handleChange}
   ></Input>
 </FormField>
@@ -45,7 +41,7 @@
 >
   <Input
     id="institute-field"
-    bind:value={(settings as UserSettingsCommon).institute}
+    bind:value={settings.institute}
     oninput={handleChange}
   ></Input>
 </FormField>

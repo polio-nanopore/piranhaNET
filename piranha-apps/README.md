@@ -146,9 +146,11 @@ Run Playwright e2e tests for the web app:
 
 ### Type checking
 
+Before running type checks, first ensure that paraglide messages have been built, with `npm run build-electron`.
+
 Typescript config for the front end and related tests is in `./tsconfig.web.json`. Web type check can be run with `npm run check:web`. This uses [svelte-check](https://www.npmjs.com/package/svelte-check?) to interpret `.svelte.ts` imports correctly.
 
-Typescript config for the Electron app node parts, and for the playwright tests, is in `/tsconfig.node.json`. Node type check can be run with `npm run check:web`.
+Typescript config for the Electron app node parts, and for the playwright tests, is in `/tsconfig.node.json`. Node type check can be run with `npm run check:node`.
 
 Type check both with `npm run check`.
 

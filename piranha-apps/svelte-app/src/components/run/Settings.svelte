@@ -10,7 +10,6 @@
     PiranhaProtocol,
     PiranhaOrientation,
     type PiranhaSettingsElectron,
-    type PiranhaSettingsCommon,
     type RunSettings,
   } from "../../types";
   import { persistentSettingsStore } from "$lib/persistentSettingsStore";
@@ -106,11 +105,11 @@
             >
               <Select.Root
                 type="single"
-                bind:value={(settings as RunSettings).protocol}
+                bind:value={settings.protocol}
                 onValueChange={handleRunSettingsChange}
               >
                 <Select.Trigger class="w-full" id="protocol-field"
-                  >{(settings as RunSettings).protocol}</Select.Trigger
+                  >{settings.protocol}</Select.Trigger
                 >
                 <Select.Content>
                   {#each Object.values(PiranhaProtocol) as protocol (protocol)}
@@ -129,7 +128,7 @@
             >
               <Input
                 id="positive-control-field"
-                bind:value={(settings as RunSettings).positiveControl}
+                bind:value={settings.positiveControl}
                 oninput={handleRunSettingsChange}
               ></Input>
             </FormField>
@@ -141,7 +140,7 @@
             >
               <Input
                 id="negative-control-field"
-                bind:value={(settings as RunSettings).negativeControl}
+                bind:value={settings.negativeControl}
                 oninput={handleRunSettingsChange}
               ></Input>
             </FormField>
@@ -167,12 +166,11 @@
             >
               <Select.Root
                 type="single"
-                bind:value={(settings as PiranhaSettingsCommon).orientation}
+                bind:value={settings.orientation}
                 onValueChange={onchange}
               >
                 <Select.Trigger class="w-full" id="orientation-field"
-                  >{(settings as PiranhaSettingsCommon)
-                    .orientation}</Select.Trigger
+                  >{settings.orientation}</Select.Trigger
                 >
                 <Select.Content>
                   {#each Object.values(PiranhaOrientation) as orientation (orientation)}
@@ -191,7 +189,7 @@
             >
               <Input
                 id="output-prefix-field"
-                bind:value={(settings as PiranhaSettingsCommon).outputPrefix}
+                bind:value={settings.outputPrefix}
                 oninput={onchange}
               ></Input>
             </FormField>
@@ -220,9 +218,7 @@
               >
                 <Switch
                   id="output-intermediate-files-field"
-                  bind:checked={
-                    (settings as PiranhaSettingsCommon).outputIntermediateFiles
-                  }
+                  bind:checked={settings.outputIntermediateFiles}
                   onCheckedChange={onchange}
                 ></Switch>
               </FormField>
@@ -234,9 +230,7 @@
               >
                 <Switch
                   id="all-metadata-to-header-field"
-                  bind:checked={
-                    (settings as PiranhaSettingsCommon).allMetadataToHeader
-                  }
+                  bind:checked={settings.allMetadataToHeader}
                   onCheckedChange={onchange}
                 ></Switch>
               </FormField>
