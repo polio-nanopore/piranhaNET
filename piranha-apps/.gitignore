@@ -6,4 +6,5 @@ test-results
 installer-resources
 .DS_Store
 .eslintcache
+tsconfig.node.tsbuildinfo
 *.log*

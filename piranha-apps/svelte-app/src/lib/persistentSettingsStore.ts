@@ -1,4 +1,9 @@
-import type { UserSettingsCommon, RunSettings } from "../types";
+import type {
+  UserSettingsCommon,
+  RunSettings,
+  UserSettingsWeb,
+  UserSettingsElectron,
+} from "../types";
 
 const USER_SETTINGS_KEY = "userSettings";
 const RUN_SETTINGS_KEY = "runSettings";
@@ -8,12 +13,21 @@ export class PersistentSettingsStore {
     return stored ? JSON.parse(stored) : null;
   }
 
-  saveUserSettings(settings: UserSettingsCommon): void {
+  saveUserSettingsElectron(settings: UserSettingsElectron): void {
     // Don't save any extraneous values
     const { userName, institute, outputFolderPath } = settings;
     localStorage.setItem(
       USER_SETTINGS_KEY,
       JSON.stringify({ userName, institute, outputFolderPath }),
+    );
+  }
+
+  saveUserSettingsWeb(settings: UserSettingsWeb): void {
+    // Don't save any extraneous values
+    const { userName, institute } = settings;
+    localStorage.setItem(
+      USER_SETTINGS_KEY,
+      JSON.stringify({ userName, institute }),
     );
   }
 

@@ -1,9 +1,8 @@
 import { vi } from "vitest";
-import {
-  initialisePiranhaProvider,
-  PiranhaError,
-} from "../../src/lib/piranhaProvider/piranhaProvider.svelte.js";
-import { WebVersions } from "../../src/lib/versions";
+import { initialisePiranhaProvider } from "../../src/lib/piranhaProvider/piranhaProvider.svelte.js";
+import type { PiranhaError } from "../../src/lib/piranhaProvider/basePiranhaProvider.svelte";
+import { PiranhaWebProvider } from "../../src/lib/piranhaProvider/piranhaWebProvider.svelte";
+import { PiranhaElectronProvider } from "../../src/lib/piranhaProvider/piranhaElectronProvider.svelte";
 
 export interface ProviderMock {
   initialized: boolean;
@@ -12,7 +11,7 @@ export interface ProviderMock {
   running: boolean;
   runSucceeded: boolean;
   cancelling: boolean;
-  apiVersions: WebVersions;
+  apiVersions: { piranha: string; api: string };
   downloadError: PiranhaError | null;
 }
 
@@ -32,15 +31,15 @@ const defaultProviderMock: ProviderMock = {
 
 let initialized = $state(false);
 let running = $state(false);
-let error = $state(null);
-let log = $state([]);
+let error = $state<PiranhaError | null>(null);
+let log = $state<string[]>([]);
 let runSucceeded = $state(false);
 let cancelling = $state(false);
-let downloadError = $state(null);
+let downloadError = $state<PiranhaError | null>(null);
 
 export const mockPiranhaProvider = async (
   values: Partial<ProviderMock>,
-): void => {
+): Promise<PiranhaWebProvider | PiranhaElectronProvider> => {
   // initialiseStore should have been called prior to mocking the provider, as the mode
   // (web or electron) selected for the store determines the API class which is
   // initialised.
@@ -55,7 +54,7 @@ export const mockPiranhaProvider = async (
   const apiVersions = values.apiVersions || defaultProviderMock.apiVersions;
 
   const { piranhaProvider } =
-    await import("$lib/piranhaProvider/piranhaProvider.svelte");
+    (await import("$lib/piranhaProvider/piranhaProvider.svelte")) as any;
 
   const spyOnProviderProp = (propName: string, value: unknown): void => {
     if (propName in piranhaProvider) {
@@ -64,7 +63,10 @@ export const mockPiranhaProvider = async (
       );
     }
   };
-  const spyOnProviderMethod = (methodName: string, implementation): void => {
+  const spyOnProviderMethod = (
+    methodName: string,
+    implementation?: (...args: any[]) => void,
+  ): void => {
     if (!implementation) {
       implementation = () => {};
     }

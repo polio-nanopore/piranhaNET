@@ -5,7 +5,11 @@ import userEvent from "@testing-library/user-event";
 import RunProgress from "../../../../src/components/run/RunProgress.svelte";
 import { settings, runParameters } from "$lib/store.svelte";
 import { mockPiranhaProvider } from "../../MockPiranhaProvider.svelte";
-import { initialiseStore } from "../../../../src/lib/store.svelte";
+import { initialiseStore } from "$lib/store.svelte";
+import { PiranhaWebProvider } from "$lib/piranhaProvider/piranhaWebProvider.svelte";
+import { PiranhaElectronProvider } from "$lib/piranhaProvider/piranhaElectronProvider.svelte";
+import { type PiranhaSettingsElectron } from "../../../../src/types";
+import { BasePiranhaProvider } from "$lib/piranhaProvider/basePiranhaProvider.svelte";
 
 describe("RunProgress", () => {
   const user = userEvent.setup();
@@ -60,7 +64,9 @@ describe("RunProgress", () => {
     expect(screen.queryByTestId("run-progress-check")).toBeNull();
   };
 
-  const testNewRunClearsLog = async (piranhaProvider): Promise<void> => {
+  const testNewRunClearsLog = async (
+    piranhaProvider: BasePiranhaProvider,
+  ): Promise<void> => {
     renderInI18nTestContext(RunProgress);
     await expectTranslations(
       (text) => {
@@ -80,7 +86,7 @@ describe("RunProgress", () => {
   describe("electron mode", () => {
     beforeAll(async () => {
       initialiseStore("electron");
-      settings.outputFolderPath = "/test/output";
+      (settings as PiranhaSettingsElectron).outputFolderPath = "/test/output";
       runParameters.runName = "Test Run";
       runParameters.samplesFilePath = "/test/input/samples.csv";
       runParameters.minKnowFolderPath = "/test/input/minknow";
@@ -190,7 +196,9 @@ describe("RunProgress", () => {
 
       const cancelButton = screen.getByRole("button");
       await user.click(cancelButton);
-      expect(piranhaProvider.cancelRun).toHaveBeenCalled();
+      expect(
+        (piranhaProvider as PiranhaElectronProvider).cancelRun,
+      ).toHaveBeenCalled();
     });
 
     test("Open report button calls expected method on piranha Provider", async () => {
@@ -203,8 +211,12 @@ describe("RunProgress", () => {
 
       const button = screen.getByTestId("open-report");
       await user.click(button);
-      expect(piranhaProvider.openRunReport).toHaveBeenCalled();
-      expect(piranhaProvider.openRunOutputFolder).not.toHaveBeenCalled();
+      expect(
+        (piranhaProvider as PiranhaElectronProvider).openRunReport,
+      ).toHaveBeenCalled();
+      expect(
+        (piranhaProvider as PiranhaElectronProvider).openRunOutputFolder,
+      ).not.toHaveBeenCalled();
     });
 
     test("Open output folder calls expected method on piranhaProvider", async () => {
@@ -216,8 +228,12 @@ describe("RunProgress", () => {
       render(RunProgress);
       const button = screen.getByTestId("open-output-folder");
       await user.click(button);
-      expect(piranhaProvider.openRunReport).not.toHaveBeenCalled();
-      expect(piranhaProvider.openRunOutputFolder).toHaveBeenCalled();
+      expect(
+        (piranhaProvider as PiranhaElectronProvider).openRunReport,
+      ).not.toHaveBeenCalled();
+      expect(
+        (piranhaProvider as PiranhaElectronProvider).openRunOutputFolder,
+      ).toHaveBeenCalled();
     });
 
     test("see x when running is complete with error", async () => {
@@ -286,16 +302,18 @@ describe("RunProgress", () => {
       });
 
       const { container } = render(RunProgress);
-      const logEl = container.querySelector("code[data-testid='logs']");
+      const logEl = container.querySelector(
+        "code[data-testid='logs']",
+      ) as HTMLElement;
       const scrollHeightSpy = vi
         .spyOn(logEl, "scrollHeight", "get")
         .mockImplementation(() => 500);
       let scrollTopToUpdate = 0;
-      vi.spyOn(logEl, "scrollTop", "set").mockImplementation(
-        (value) => (scrollTopToUpdate = value),
-      );
+      vi.spyOn(logEl, "scrollTop", "set").mockImplementation((value) => {
+        scrollTopToUpdate = value;
+      });
 
-      piranhaProvider.log.push(["more", "log", "content"]);
+      piranhaProvider.log.push("more", "log", "content");
 
       // Wait for debounce to trigger update
       await vi.advanceTimersByTimeAsync(300);
@@ -307,7 +325,6 @@ describe("RunProgress", () => {
   describe("web mode", () => {
     beforeAll(async () => {
       initialiseStore("web");
-      settings.outputFolderPath = "/test/output";
       runParameters.samplesFilePath = "/test/input/samples.csv";
       runParameters.minKnowFolderPath = "/test/input/minknow";
     });
@@ -368,10 +385,10 @@ describe("RunProgress", () => {
     });
 
     test("downloads output zip button calls expected method on piranha Provider", async () => {
-      const mockProvider = await mockPiranhaProvider({
+      const mockProvider = (await mockPiranhaProvider({
         running: false,
         runSucceeded: true,
-      });
+      })) as PiranhaWebProvider;
       render(RunProgress);
 
       const button = screen.getByTestId("download-output-zip");

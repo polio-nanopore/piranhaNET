@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
-import userEvent from "@testing-library/user-event";
+import { userEvent, type UserEvent } from "@testing-library/user-event";
 import { describe, expect, test, vi, beforeEach } from "vitest";
 import Nav from "../../../../src/components/nav/Nav.svelte";
 import { expectTranslations, renderInI18nTestContext } from "../../utils";
@@ -19,7 +19,7 @@ vi.mock("svelte-tiny-router", () => ({
 }));
 
 describe("Nav", () => {
-  let user;
+  let user: UserEvent;
   beforeEach(() => {
     mockRouter.path = "/";
     user = userEvent.setup();

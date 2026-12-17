@@ -1,6 +1,6 @@
 import { createRawSnippet, mount, unmount } from "svelte";
 import { expect, vi } from "vitest";
-import { i18n } from "$lib//i18n.svelte";
+import { i18n } from "$lib/i18n.svelte";
 import {
   render,
   screen,
@@ -9,12 +9,12 @@ import {
 } from "@testing-library/svelte";
 import I18nTestContext from "./components/I18nTestContext.svelte";
 import { persistentSettingsStore } from "../../src/lib/persistentSettingsStore";
-import { settings } from "../../src/lib/store.svelte";
-import { RunSettings, UserSettings } from "../../src/types";
+import { settings } from "$lib/store.svelte";
+import type { RunSettings, UserSettingsElectron } from "../../src/types";
 
 export interface PersistentSettingsStoreMock {
   runSettings: RunSettings | null;
-  userSettings: UserSettings | null;
+  userSettings: UserSettingsElectron | null;
 }
 
 const defaultPersistentSettingsStoreMock: PersistentSettingsStoreMock = {
@@ -29,7 +29,8 @@ export const mockPersistentSettingsStore = (
   vi.spyOn(persistentSettingsStore, "loadUserSettings").mockImplementation(
     () => mockedStore.userSettings,
   );
-  vi.spyOn(persistentSettingsStore, "saveUserSettings");
+  vi.spyOn(persistentSettingsStore, "saveUserSettingsElectron");
+  vi.spyOn(persistentSettingsStore, "saveUserSettingsWeb");
   vi.spyOn(persistentSettingsStore, "loadRunSettings").mockImplementation(
     () => mockedStore.runSettings,
   );
@@ -52,10 +53,10 @@ export const expectTranslations = async (
   expectation: (text: translation) => void,
   translations: Translations,
 ): Promise<void> => {
-  for (const lang of Object.keys(translations)) {
+  for (const [lang, translationValue] of Object.entries(translations)) {
     i18n.lang = lang;
     await waitFor(() => {
-      expectation(translations[lang]);
+      expectation(translationValue);
     });
   }
 };
@@ -69,7 +70,7 @@ export const expectTranslations = async (
  * @param options Props and other options to be provided to the component mounted in context
  */
 export const renderInI18nTestContext = (
-  component,
+  component: any,
   options = {} as any,
 ): RenderResult<any> => {
   const snippet = createRawSnippet(() => ({
@@ -83,7 +84,7 @@ export const renderInI18nTestContext = (
 };
 
 export const ERROR_CLASS = "text-destructive";
-export const expectNoErrors = (container): void => {
+export const expectNoErrors = (container: HTMLElement): void => {
   expect(container.querySelector(`.${ERROR_CLASS}`)).toBeNull();
 };
 
@@ -112,7 +113,7 @@ export const expectNoErrorFor = (fieldName: string): void => {
  */
 export const mockChangeEventOnHTMLInputClick = (
   input: HTMLInputElement,
-  files: FileList,
+  files: File[],
 ): void => {
   // handle click event on input to mock user selecting the given file list, and raising the associated change event
   input.addEventListener("click", () => {
@@ -130,5 +131,5 @@ export const mockChangeEventOnHTMLInputClick = (
 /* case we'll get unexpected settings if we don't clear down the old values first
 */
 export const clearSettings = (): void => {
-  Object.keys(settings).forEach((k) => delete settings[k]);
+  Object.keys(settings).forEach((k) => delete (settings as any)[k]);
 };

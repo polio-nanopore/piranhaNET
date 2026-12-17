@@ -16,8 +16,8 @@ const barcodeRegex = /^barcode\d{2}$/;
 const requiredColumns = ["sample", "barcode"];
 
 const validateCharsInColumns = (
-  row,
-  columnsToCheck,
+  row: Record<string, string>,
+  columnsToCheck: string[],
 ): ValidationResult | null => {
   for (const col of columnsToCheck) {
     const value = row[col];
@@ -82,9 +82,9 @@ export const validateSamplesFile = (
   // Invalid chars - check only the sample column if not allMetadataToHeader.
   // We're already doing regex on barcodes so no further check should be required.
   const columnsToCheck = allMetadataToHeader
-    ? result.meta.fields.filter((c) => c !== "barcode")
+    ? fields.filter((c) => c !== "barcode")
     : ["sample"];
-  const barcodes = [];
+  const barcodes: string[] = [];
   for (const row of result.data) {
     const barcode = row.barcode;
     if (!barcode) {

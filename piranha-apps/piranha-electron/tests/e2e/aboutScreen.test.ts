@@ -1,8 +1,8 @@
-import { expect, test } from "@playwright/test";
+import { ElectronApplication, expect, test } from "@playwright/test";
 import { initialiseTest, getWindow } from "./utils";
 import * as shared from "../../../shared/tests/e2e/utils";
 
-let electronApp;
+let electronApp: ElectronApplication;
 
 test.beforeEach(async () => {
   electronApp = await initialiseTest();

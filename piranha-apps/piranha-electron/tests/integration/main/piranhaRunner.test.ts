@@ -15,9 +15,9 @@ describe("piranhaRunner", () => {
     writable: Writable;
     readBuffer: () => string;
   } => {
-    const chunks = [];
+    const chunks = [] as any[];
     const writable = new Writable({
-      write(chunk, encoding, callback) {
+      write(chunk, _, callback) {
         chunks.push(chunk);
         callback();
       },
@@ -29,7 +29,7 @@ describe("piranhaRunner", () => {
   const runPiranha = async (
     samplesFileName = "samples.csv",
     abortController = new AbortController(),
-  ): Promise<string[]> => {
+  ): Promise<string> => {
     const pullOutput = getWritableWithBuffer();
     await runner.pullPiranhaImage(pullOutput.writable);
     let outputText = pullOutput.readBuffer();

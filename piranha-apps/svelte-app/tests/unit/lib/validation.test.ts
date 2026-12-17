@@ -1,5 +1,5 @@
 import { describe, test, expect } from "vitest";
-import { validateSamplesFile } from "../../../src/lib/validation";
+import { validateSamplesFile } from "$lib/validation";
 import { i18n } from "$lib/i18n.svelte";
 
 const joinRows = (rows: string[]): string => rows.join("\n");
@@ -15,9 +15,10 @@ const expectSuccess = (
   });
 };
 
+type Language = "en" | "fr" | "pt";
 const expectError = (
   samplesFileRows: string[],
-  expectedErrorTranslations: { en: string; fr: string; pt: string },
+  expectedErrorTranslations: Record<Language, string>,
   allMetadataToHeader: boolean = false,
 ): void => {
   for (const lang of Object.keys(expectedErrorTranslations)) {
@@ -26,7 +27,7 @@ const expectError = (
       validateSamplesFile(joinRows(samplesFileRows), allMetadataToHeader),
     ).toStrictEqual({
       success: false,
-      message: expectedErrorTranslations[lang],
+      message: expectedErrorTranslations[lang as Language],
     });
   }
 };

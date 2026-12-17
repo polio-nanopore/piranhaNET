@@ -226,8 +226,8 @@ export const expectErrorsOnIncompleteWelcomeScreen = async (
 export const expectErrorsOnIncompleteRunParameters = async (
   page: Page,
   isWeb = false,
-  setSamplesFileInput,
-  setMinknowFolderInput,
+  setSamplesFileInput?: (page: Page) => Promise<void>,
+  setMinknowFolderInput?: (page: Page) => Promise<void>,
 ): Promise<void> => {
   // click run on next screen - should get errors on all parameters except threads, and also on run settings
   const runButton = await getRunButton(page);
@@ -254,14 +254,14 @@ export const expectErrorsOnIncompleteRunParameters = async (
   await expectErrorMessage(nameInput, false);
 
   if (isWeb) {
-    await setSamplesFileInput(page);
+    await setSamplesFileInput!(page);
   } else {
     await samplesFileButton.click();
   }
   await expectErrorMessage(samplesFileField, false);
 
   if (isWeb) {
-    await setMinknowFolderInput(page);
+    await setMinknowFolderInput!(page);
   } else {
     await minKnowFolderButton.click();
   }
@@ -330,7 +330,7 @@ export const expectErrorsOnIncompleteSettings = async (
 
 export const testCanChangeLanguage = async (
   page: Page,
-  relaunchApp,
+  relaunchApp: (page: Page) => Promise<Page>,
 ): Promise<void> => {
   let title = await page.getByTestId("welcome");
   await expect(title).toHaveText(/Welcome to PiranhaNET/);
@@ -372,7 +372,7 @@ export const testCanChangeLanguage = async (
 export const testUserAndRunSettingsArePersisted = async (
   page: Page,
   isWeb: boolean,
-  relaunchApp,
+  relaunchApp: (page: Page) => Promise<Page>,
 ): Promise<void> => {
   await completeWelcomeScreenForm(page, isWeb);
   let protocol = await getProtocol(page);

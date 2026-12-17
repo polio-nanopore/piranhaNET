@@ -7,9 +7,12 @@
   import { Spinner } from "$lib/shadcn/ui/spinner";
   import { piranhaProvider } from "$lib/piranhaProvider/piranhaProvider.svelte";
   import { runParameters, settings, isWeb } from "$lib/store.svelte";
-  import { PiranhaWebProvider } from "../../lib/piranhaProvider/piranhaWebProvider.svelte.js";
+  import { PiranhaWebProvider } from "$lib/piranhaProvider/piranhaWebProvider.svelte.js";
+  import type { PiranhaSettingsElectron, SimpleTranslation } from "../../types";
+  import type { MessageKey } from "$lib/piranhaProvider/basePiranhaProvider.svelte";
+  import { PiranhaElectronProvider } from "$lib/piranhaProvider/piranhaElectronProvider.svelte";
 
-  let logEl;
+  let logEl: HTMLElement;
   const ansi = new ansi_up.AnsiUp();
 
   const borderColour = $derived(
@@ -37,7 +40,7 @@
   };
 
   const cancelRun = (): void => {
-    piranhaProvider.cancelRun();
+    (piranhaProvider as PiranhaElectronProvider).cancelRun();
   };
 
   let downloading = $state(false);
@@ -46,6 +49,25 @@
     await (piranhaProvider as PiranhaWebProvider).downloadOutputZip();
     downloading = false;
   };
+
+  const downloadErrorMessage = $derived.by(() => {
+    if (isWeb() && (piranhaProvider as PiranhaWebProvider).downloadError) {
+      const messageKey = (piranhaProvider as PiranhaWebProvider).downloadError!
+        .messageKey as MessageKey;
+      return (m[messageKey] as SimpleTranslation)();
+    } else {
+      return "";
+    }
+  });
+
+  const providerErrorMessage = $derived.by(() => {
+    if (piranhaProvider.error) {
+      const messageKey = piranhaProvider.error.messageKey as MessageKey;
+      return (m[messageKey] as SimpleTranslation)();
+    } else {
+      return "";
+    }
+  });
 </script>
 
 <div data-testid="run-progress">{m.sequencingRunProgress()}</div>
@@ -68,8 +90,7 @@
       </div>
       {#if piranhaProvider.error}
         <div class="text-red-600 text-sm">
-          {m[piranhaProvider.error.messageKey]()}: {piranhaProvider.error
-            .detail}
+          {providerErrorMessage}: {piranhaProvider.error.detail}
         </div>
       {/if}
     </div>
@@ -89,7 +110,7 @@
       {#if !isWeb()}
         {m.settingOutputFolder()}:
         <span class="font-bold" data-testid="run-progress-output-folder"
-          >{settings.outputFolderPath}</span
+          >{(settings as PiranhaSettingsElectron).outputFolderPath}</span
         >
       {/if}
       {#if piranhaProvider.runSucceeded}
@@ -103,22 +124,26 @@
             <Spinner class="text-orange-300" data-testid="downloading-spinner"
             ></Spinner>
           {/if}
-          {#if piranhaProvider.downloadError}
+          {#if (piranhaProvider as PiranhaWebProvider).downloadError}
             <div data-testid="download-error" class="text-red-600 text-sm">
-              {m[piranhaProvider.downloadError.messageKey]()}: {piranhaProvider
-                .downloadError.detail}
+              {downloadErrorMessage}: {(piranhaProvider as PiranhaWebProvider)
+                .downloadError!.detail}
             </div>
           {/if}
         {:else}
           <Button
             data-testid="open-report"
-            onclick={async () => await piranhaProvider.openRunReport()}
-            >{m.openReport()}</Button
+            onclick={async () =>
+              await (
+                piranhaProvider as PiranhaElectronProvider
+              ).openRunReport()}>{m.openReport()}</Button
           >
           <Button
             data-testid="open-output-folder"
-            onclick={async () => await piranhaProvider.openRunOutputFolder()}
-            >{m.openOutputFolder()}</Button
+            onclick={async () =>
+              await (
+                piranhaProvider as PiranhaElectronProvider
+              ).openRunOutputFolder()}>{m.openOutputFolder()}</Button
           >
         {/if}
       {/if}
@@ -130,7 +155,7 @@
       {/each}
     </code>
   </div>
-  {#if piranhaProvider.cancelling}
+  {#if !isWeb() && (piranhaProvider as PiranhaElectronProvider).cancelling}
     <div class="float-end flex" data-testid="cancelling">
       <Spinner
         class="text-orange-300 size-6 mr-2"

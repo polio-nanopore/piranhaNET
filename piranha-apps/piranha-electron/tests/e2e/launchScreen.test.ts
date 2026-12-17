@@ -1,9 +1,15 @@
-import { test, expect, Locator, Page } from "@playwright/test";
+import {
+  test,
+  expect,
+  Locator,
+  Page,
+  ElectronApplication,
+} from "@playwright/test";
 import { initialiseTest, launchApp, getWindow } from "./utils";
 import * as shared from "../../../shared/tests/e2e/utils";
 import Docker from "dockerode";
 
-let electronApp;
+let electronApp: ElectronApplication;
 const docker = new Docker();
 
 const initialiseFileDialogHandler = async (): Promise<void> => {
@@ -12,7 +18,7 @@ const initialiseFileDialogHandler = async (): Promise<void> => {
     ipcMain.handle("show-file-dialog", async (_event, options) => {
       const currentDir = app.getAppPath();
 
-      const join = (...args): string => {
+      const join = (...args: string[]): string => {
         return args.join("/");
       };
 
@@ -33,7 +39,7 @@ const initialiseFileDialogHandler = async (): Promise<void> => {
   });
 };
 
-const relaunchApp = async (): Promise<void> => {
+const relaunchApp = async (): Promise<Page> => {
   await electronApp.close();
   electronApp = await launchApp();
   return await getWindow(electronApp);
@@ -57,7 +63,9 @@ const getOpenOutputFolderButton = async (win: Page): Promise<Locator> =>
 
 const piranhaIsRunning = async (): Promise<boolean> => {
   const containers = await docker.listContainers();
-  return containers.some((c) => c.Image.startsWith("polionanopore/piranha:"));
+  return containers.some((c: Docker.ContainerInfo) =>
+    c.Image.startsWith("polionanopore/piranha:"),
+  );
 };
 
 test("can see welcome screen and run form, fill in parameters form and run Piranha", async () => {

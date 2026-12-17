@@ -9,11 +9,12 @@ import {
   expectNoErrorFor,
 } from "../../utils";
 import { render, screen } from "@testing-library/svelte";
-import userEvent from "@testing-library/user-event/dist/cjs/index.js";
-import { initialiseStore, settings } from "../../../../src/lib/store.svelte.js";
+import { userEvent, type UserEvent } from "@testing-library/user-event";
+import { initialiseStore, settings } from "$lib/store.svelte.js";
+import { type PiranhaSettingsElectron } from "../../../../src/types";
 
 describe("Welcome", () => {
-  let user;
+  let user: UserEvent;
   beforeEach(() => {
     i18n.lang = "en";
     user = userEvent.setup();
@@ -28,7 +29,7 @@ describe("Welcome", () => {
     });
 
     beforeEach(() => {
-      settings.outputFolderPath = "";
+      (settings as PiranhaSettingsElectron).outputFolderPath = "";
     });
 
     test("renders as expected", async () => {
@@ -76,7 +77,7 @@ describe("Welcome", () => {
 
     test("submit form persists when valid", async () => {
       const mockShowFileDialog = vi.fn().mockImplementation(() => "/newOut");
-      window.api = {
+      (window as any).api = {
         showFileDialog: mockShowFileDialog,
       };
 

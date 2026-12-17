@@ -1,7 +1,9 @@
-import type { PiranhaVersions } from "../../shared/types";
+import { m } from "../../paraglide/messages";
+
+export type MessageKey = keyof typeof m;
 
 export interface PiranhaError {
-  messageKey: string;
+  messageKey: MessageKey;
   detail: string;
 }
 
@@ -15,7 +17,7 @@ export abstract class BasePiranhaProvider {
     return this._running;
   }
 
-  get error(): PiranhaError {
+  get error(): PiranhaError | null {
     return this._error;
   }
 
@@ -37,6 +39,5 @@ export abstract class BasePiranhaProvider {
     this._error = null;
   }
 
-  abstract async piranhaVersions(): Promise<PiranhaVersions>;
   abstract get runSucceeded(): boolean;
 }

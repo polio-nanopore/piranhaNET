@@ -1,4 +1,5 @@
 import { BasePiranhaProvider } from "./basePiranhaProvider.svelte.js";
+import type { PiranhaError } from "./basePiranhaProvider.svelte.js";
 import { SvelteURLSearchParams } from "svelte/reactivity";
 import type { PiranhaRunOptionsWeb } from "../../shared/types";
 import zipFiles from "../zipFiles";
@@ -18,7 +19,7 @@ export class PiranhaWebProvider extends BasePiranhaProvider {
     return `${this._apiUrl}${relativeUrl}`;
   }
 
-  get downloadError(): PiranhaError {
+  get downloadError(): PiranhaError | null {
     return this._downloadError;
   }
 
@@ -53,10 +54,11 @@ export class PiranhaWebProvider extends BasePiranhaProvider {
       // The lang option which is passed to Piranha selects from its available languages which can be used in its
       // output reports.
       const lang = options.lang === "fr" ? "French" : "English";
-      const params = {
+      const params = Object.entries({
         ...options,
         lang,
-      };
+      }).map(([k, v]) => [k, v.toString()]);
+
       const queryParams = new SvelteURLSearchParams(params).toString();
 
       this.addToLog("Running Piranha...");
@@ -100,7 +102,7 @@ export class PiranhaWebProvider extends BasePiranhaProvider {
       }
     } catch (e) {
       const messageKey = "runError";
-      const detail = e.message;
+      const detail = e instanceof Error ? e.message : "";
       this._error = { messageKey, detail };
       this.addToLog(`${m[messageKey]()}: ${detail}`, true);
     } finally {
@@ -137,8 +139,8 @@ export class PiranhaWebProvider extends BasePiranhaProvider {
         throw new Error(`${response.status}: ${response.statusText}.`);
       }
 
-      const cdHeader = response.headers.get("Content-Disposition");
-      const filename = cdHeader.match(/filename="([^"]+)"/)[1];
+      const cdHeader = response.headers.get("Content-Disposition")!;
+      const filename = cdHeader.match(/filename="([^"]+)"/)![1];
 
       const zipBlob = await response.blob();
       const blobUrl = URL.createObjectURL(zipBlob);
@@ -151,7 +153,7 @@ export class PiranhaWebProvider extends BasePiranhaProvider {
       URL.revokeObjectURL(blobUrl);
     } catch (e) {
       const messageKey = "downloadError";
-      const detail = e.message;
+      const detail = e instanceof Error ? e.message : "";
       this._downloadError = { messageKey, detail };
     }
   }

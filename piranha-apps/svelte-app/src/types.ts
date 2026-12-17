@@ -6,19 +6,21 @@ import type {
 export type AppMode = "web" | "electron";
 
 export interface AppState {
-  mode: AppMode;
+  mode: AppMode | null;
   apiUrl: string | null;
   doneInitialSubmit: boolean;
   doneInitialValidate: boolean;
+}
+
+export interface WebFiles {
+  samplesFileList: null | FileList;
+  minknowFileList: null | FileList;
 }
 
 export interface PiranhaRunParametersCommon {
   runName: string;
   notes: string;
   threads: number;
-}
-
-export interface PiranhaRunParametersElectron extends PiranhaRunParametersCommon {
   samplesFilePath: string;
   minKnowFolderPath: string;
 }
@@ -27,6 +29,8 @@ export interface PiranhaRunParametersWeb extends PiranhaRunParametersCommon {
   samplesFile: File;
   minKnowFolder: FileList;
 }
+
+export interface PiranhaRunParametersElectron extends PiranhaRunParametersCommon {}
 
 export enum PiranhaProtocol {
   Stool = "stool",
@@ -92,7 +96,7 @@ export const createPiranhaRunOptionsElectron = (
  * Combine settings and per-run parameters to make the full Piranha options required by the web API runner
  */
 export const createPiranhaRunOptionsWeb = (
-  params: PiranhaRunParametersWeb,
+  params: PiranhaRunParametersCommon,
   settings: PiranhaSettingsWeb,
   lang: string,
 ): PiranhaRunOptionsWeb => {
@@ -104,3 +108,5 @@ export const createPiranhaRunOptionsWeb = (
     lang,
   };
 };
+
+export type SimpleTranslation = () => string;

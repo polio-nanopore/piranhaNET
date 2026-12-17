@@ -6,8 +6,13 @@
   import { m } from "../../paraglide/messages";
   import { settings, isWeb } from "$lib/store.svelte";
   import FormField from "../forms/FormField.svelte";
-  import { PiranhaProtocol, PiranhaOrientation } from "../../types";
-  import { persistentSettingsStore } from "../../lib/persistentSettingsStore";
+  import {
+    PiranhaProtocol,
+    PiranhaOrientation,
+    type PiranhaSettingsElectron,
+    type RunSettings,
+  } from "../../types";
+  import { persistentSettingsStore } from "$lib/persistentSettingsStore";
   import {
     runSettingsFormSchema,
     piranhaOutputSettingsFormSchemaWeb,
@@ -16,6 +21,7 @@
     userSettingsFormSchemaElectron,
   } from "./RunFormSchema";
   import UserSettings from "./UserSettings.svelte";
+  import type { ZodRawShape } from "zod";
 
   const RUN_SETTINGS_SECTION = "runSettings";
   const PIRANHA_OUTPUT_SETTINGS_SECTION = "piranhaOutputSettings";
@@ -29,7 +35,10 @@
     runSettingsUninitialised ? [RUN_SETTINGS_SECTION] : [],
   );
 
-  const sectionNameIfErrors = (sectionSchema, sectionName): string | null =>
+  const sectionNameIfErrors = (
+    sectionSchema: ZodRawShape,
+    sectionName: string,
+  ): string | null =>
     Object.keys(sectionSchema).some((key) => Object.keys(errors).includes(key))
       ? sectionName
       : null;
@@ -49,7 +58,7 @@
         PIRANHA_OUTPUT_SETTINGS_SECTION,
       ),
       sectionNameIfErrors(userSettingsFormSchema, USER_SETTINGS_SECTION),
-    ].filter((s) => !!s),
+    ].filter((s) => !!s) as string[],
   );
 
   // on sectionsWithError change - add any sections with error to openSections which are not currently open
@@ -60,7 +69,7 @@
   });
 
   const handleRunSettingsChange = (): void => {
-    persistentSettingsStore.saveRunSettings(settings);
+    persistentSettingsStore.saveRunSettings(settings as RunSettings);
     onchange();
   };
 </script>
@@ -194,7 +203,9 @@
                 >
                   <Switch
                     id="overwrite-output-field"
-                    bind:checked={settings.overwriteOutput}
+                    bind:checked={
+                      (settings as PiranhaSettingsElectron).overwriteOutput
+                    }
                     onCheckedChange={onchange}
                   ></Switch>
                 </FormField>
@@ -232,7 +243,9 @@
                 >
                   <Switch
                     id="date-stamp-field"
-                    bind:checked={settings.dateStamp}
+                    bind:checked={
+                      (settings as PiranhaSettingsElectron).dateStamp
+                    }
                     onCheckedChange={onchange}
                   ></Switch>
                 </FormField>

@@ -1,4 +1,4 @@
-import { setLocale, locales } from "../paraglide/runtime";
+import { setLocale, locales, isLocale } from "../paraglide/runtime";
 
 const LANG_KEY = "lang";
 
@@ -16,7 +16,7 @@ class I18n {
   }
 
   set lang(newValue) {
-    if (!this.allLanguages.includes(newValue)) {
+    if (!isLocale(newValue)) {
       throw new RangeError("Unknown language");
     }
 
@@ -26,7 +26,7 @@ class I18n {
   }
 
   get allLanguages(): string[] {
-    return locales;
+    return [...locales] as string[];
   }
 }
 
